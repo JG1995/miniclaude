@@ -14,9 +14,7 @@ Identity to use: $ARGUMENTS
 
 ## Steps
 
-1. Check that the wiki is writable.
-   - If `.wiki/DESIGN.md` does not exist, stop and tell the user to run `/miniclaude:init-project` first.
-   - If `.wiki` is a symbolic link (`test -L .wiki`), this session runs in a worktree and cannot edit the wiki. Stop and tell the user to run the skill from the main checkout.
+1. If `.wiki/DESIGN.md` does not exist, stop and tell the user to run `/miniclaude:init-project` first.
 
 2. Find the set the user chose. See [Find the chosen set](#find-the-chosen-set).
 
@@ -60,7 +58,7 @@ The brand-identity plugin writes to `brand-identity/<brand>/` at the project roo
 - Otherwise, a brand with exactly one `kit/<ID>/` folder marks the pick.
 - `set.recommended: true` in `identity.json` is the designer's recommendation. It is not the user's choice, and neither is a comparison board.
 - With several brands or kits, or with sets and no kit, ask which set the user chose.
-- With no `brand-identity/` folder, stop. Do not build a design system from the template's sample values. Tell the user to choose an identity with the brand-identity plugin, or to give you the identity they already have: colours, typefaces, and logo files. Use an identity supplied that way as the source in place of the plugin's files.
+- With no `brand-identity/` folder, stop. Do not build a design system from the template's sample values. The folder is git-ignored, so when this session runs in a worktree (any path but the first in `git worktree list`), tell the user to run the skill from the main checkout if the identity is there. Otherwise tell the user to choose an identity with the brand-identity plugin, or to give you the identity they already have: colours, typefaces, and logo files. Use an identity supplied that way as the source in place of the plugin's files.
 
 ## Apply the identity
 

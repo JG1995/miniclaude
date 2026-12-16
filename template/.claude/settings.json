@@ -9,8 +9,5 @@
       "Read(.env.*)",
       "Read(!.env.example)"
     ]
-  },
-  "worktree": {
-    "symlinkDirectories": [".wiki"]
   }
 }
