@@ -8,7 +8,7 @@ The code shows what the system is. This document says what it is supposed to be,
 
 This document is not fixed. When a feature shows that a rule is wrong, the rule changes for the whole codebase: the decision goes into section 4, and code that still follows the old rule goes into section 3. A rule never gets an exception for one feature.
 
-For the product purpose and domain model, see [CONCEPT.md](./CONCEPT.md). Commands live in the project's `CLAUDE.md`.
+For the product purpose and domain model, see [CONCEPT.md](./CONCEPT.md). Commands live in the project's `AGENTS.md`.
 
 ---
 
