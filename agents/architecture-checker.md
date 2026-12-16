@@ -25,7 +25,7 @@ If `.wiki/ARCHITECTURE.md` is missing, or its sections still hold only template 
 
 Read `.wiki/ARCHITECTURE.md` first, then the code. Form your own findings before you read the branch's commit messages.
 
-Commit messages can record an architecture change, because `.wiki/` is not in git and a session working in a worktree cannot edit it. Treat each recorded change as a claim to test with [Code or document](#code-or-document), never as a reason to drop a finding. If the caller describes the work, use that only to find code.
+Commit messages can explain an architecture change. Treat each explanation as a claim to test with [Code or document](#code-or-document), never as a reason to drop a finding. If the caller describes the work, use that only to find code.
 
 ## What to check
 
@@ -35,7 +35,7 @@ In branch mode, start from the changed code, and follow it into unchanged code w
 - **Rules:** the code breaks no rule in section 2.
 - **Patterns:** each problem is solved the way the codebase already solves that kind of problem, such as data access, error handling, validation, state, configuration, and naming that carries architectural meaning. Compare with the closest existing example in the codebase, not with your own preferences.
 - **Bolt-ons:** no module that otherwise knows nothing about a feature gets a branch, flag or parameter for it, and no code path is copied where an existing one could be extended.
-- **Changed rules:** each rule the branch changes passes the tests below. The document itself is not in git, so find these changes in the branch's commit messages and in the lint or test checks that enforce the rules.
+- **Changed rules:** each rule the branch changes passes the tests below. Find these changes in the branch's diff of `.wiki/ARCHITECTURE.md` and of the lint or test checks that enforce the rules. Code that matches a rule only because the branch changed that rule is not yet a pass.
 - **Section 3:** existing code that breaks a rule, including a rule the branch changed, is listed in section 3, and the entries whose gap the code has closed are gone.
 
 In whole-codebase mode, also check the document against the project's history since the last version tag, or the last three months when there is no tag:
@@ -55,7 +55,7 @@ For each disagreement, decide which side should change:
 2. If not, the document should change only when all of these hold:
    - what the rule's "Why it exists" guards against no longer applies here, or no longer holds at all;
    - the changed rule works for the whole codebase, not as an exception for one feature;
-   - the work planned in `.wiki/TODO.md`, `.wiki/BACKLOG.md` and `.wiki/PRD.md` fits the changed document at least as well;
+   - the work planned in `.wiki/TODO.md`, `.wiki/BACKLOG.md` and `.wiki/PRD.md` fits the changed document at least as well. `TODO.md` and `BACKLOG.md` are git-ignored, so in a worktree read them from the main checkout, the first path in `git worktree list`;
    - it is the simplest change that does all this.
 
    Otherwise the code should change, even when its way looks better in that one place.

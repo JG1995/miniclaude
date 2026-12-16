@@ -13,6 +13,8 @@ This directory holds durable project knowledge. Keep one document as the owner o
 - [Backlog](BACKLOG.md) owns accepted but unscheduled work.
 - [Feature specs](features/README.md) own the detailed requirements of individual features.
 
+Ideas, planned work, and the backlog are git-ignored planning notes, so their links work only in the main checkout. Every other document is tracked in git.
+
 ## Documentation lifecycle
 
 1. Explore unformed direction in `IDEAS.md`. Distill accepted product purpose and boundaries into `CONCEPT.md`; move only deferred or committed work to `BACKLOG.md` or `TODO.md`.

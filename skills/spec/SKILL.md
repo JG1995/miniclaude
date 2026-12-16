@@ -14,9 +14,8 @@ Feature to specify: $ARGUMENTS
 
 ## Steps
 
-1. Check that the wiki is writable.
+1. Check that you can start.
    - If `.wiki/features/README.md` does not exist, stop and tell the user to run `/miniclaude:init-project` first.
-   - If `.wiki` is a symbolic link (`test -L .wiki`), this session runs in a worktree and cannot edit the wiki. Stop and tell the user to run the skill from the main checkout.
    - If no feature is named above, ask which feature to specify.
 
 2. Gather what is already decided. Read `.wiki/features/README.md`, `.wiki/CONCEPT.md`, `.wiki/PRD.md`, any spec in `.wiki/features/` that this feature touches, and the code it will build on. Read `.wiki/DESIGN.md` when the feature has UI. Placeholder text left in a wiki template is not a decision. If a spec for this feature already exists, revise it instead of writing a second one.
@@ -31,7 +30,7 @@ Feature to specify: $ARGUMENTS
 
 7. Report the spec path, the decisions the user made, the defaults you chose that materially shape the feature, and any open question that still blocks delivery planning. Leave obvious mechanics out of the report.
 
-Do not start implementing. Suggest building the feature in a fresh session, so the build starts from the spec and not from this interview.
+Do not start implementing. Suggest building the feature in a fresh session, so the build starts from the spec and not from this interview. Say that the spec is not committed yet, so that session has to start in this checkout: a new worktree does not contain uncommitted files.
 
 ## Settle before asking
 
