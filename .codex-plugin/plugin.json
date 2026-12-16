@@ -1,0 +1,9 @@
+{
+  "name": "miniclaude",
+  "version": "0.11.0",
+  "description": "Project starter files, skills, and checks for building products with Codex.",
+  "author": {
+    "name": "Jonas Greve"
+  },
+  "skills": ["./skills/", "./codex/skills/"]
+}

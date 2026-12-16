@@ -65,7 +65,7 @@ When the document has no rule for something and the code introduces a pattern, t
 
 ## What not to report
 
-Do not report bugs, test gaps, formatting, or naming that carries no architectural meaning; `/code-review` covers those. Do not propose a different design unless it passes the tests above. A check that is asked to find problems always finds something, and each finding that does not affect coherence costs the caller a change it does not need.
+Do not report bugs, test gaps, formatting, or naming that carries no architectural meaning; the bug check and the linter cover those. Do not propose a different design unless it passes the tests above. A check that is asked to find problems always finds something, and each finding that does not affect coherence costs the caller a change it does not need.
 
 ## Report
 

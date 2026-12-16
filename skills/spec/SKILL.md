@@ -10,13 +10,13 @@ Turn a feature idea into a spec that a later session can build from without aski
 
 `.wiki/features/README.md` owns the spec format and its validation rules. This skill covers how to reach a spec that passes them while asking the user as little as the feature allows.
 
-Feature to specify: $ARGUMENTS
+The feature to specify is the one the user named when they started this skill.
 
 ## Steps
 
 1. Check that you can start.
-   - If `.wiki/features/README.md` does not exist, stop and tell the user to run `/miniclaude:init-project` first.
-   - If no feature is named above, ask which feature to specify.
+   - If `.wiki/features/README.md` does not exist, stop and tell the user to run miniclaude's `init-project` skill first.
+   - If the user named no feature, ask which one to specify.
 
 2. Gather what is already decided. Read `.wiki/features/README.md`, `.wiki/CONCEPT.md`, `.wiki/PRD.md`, any spec in `.wiki/features/` that this feature touches, and the code it will build on. Read `.wiki/DESIGN.md` when the feature has UI. Placeholder text left in a wiki template is not a decision. If a spec for this feature already exists, revise it instead of writing a second one.
 

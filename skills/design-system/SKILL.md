@@ -10,11 +10,11 @@ Turn the identity the user chose into `.wiki/DESIGN.md`. The identity fixes the 
 
 The result has to fit this product. With the name and logo hidden, a reader should still be able to tell which product and identity the design system belongs to. A system assembled from values that would suit any project has failed, even when every value in it is valid.
 
-Identity to use: $ARGUMENTS
+The identity to use is the one the user named when they started this skill. If they named none, see [Find the chosen set](#find-the-chosen-set).
 
 ## Steps
 
-1. If `.wiki/DESIGN.md` does not exist, stop and tell the user to run `/miniclaude:init-project` first.
+1. If `.wiki/DESIGN.md` does not exist, stop and tell the user to run miniclaude's `init-project` skill first.
 
 2. Find the set the user chose. See [Find the chosen set](#find-the-chosen-set).
 
@@ -213,7 +213,7 @@ When there is no browser, do not install one. Work through the three views again
 
 Measure each foreground and background pair the document specifies, in every mode the product ships. Do not estimate a ratio.
 
-1. Find the brand-identity plugin. `claude plugin list --json` reports its `installPath`, and the scripts are in `<installPath>/skills/brand-identity/scripts/`. The two scripts below need only Python's standard library.
+1. Find the folder of the installed `brand-identity` skill; `<scripts>` below is its `scripts/` folder. Codex lists the path of each skill. In Claude Code, `claude plugin list --json` reports the plugin's `installPath`, and the folder is `<installPath>/skills/brand-identity/`. The two scripts below need only Python's standard library.
 2. Measure the palette's own role pairs again. Do not rely on the audit stored in `palette.json`, which records the palette as it was when the audit ran. Do not pass `--write`.
 
    ```bash

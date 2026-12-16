@@ -7,7 +7,7 @@
     {
       "name": "miniclaude",
       "source": "./",
-      "description": "Project starter files, skills, and agents for building products with Claude Code."
+      "description": "Project starter files, skills, and agents for building products with Claude Code or Codex."
     }
   ]
 }
