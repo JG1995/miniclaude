@@ -1,5 +1,5 @@
 # Template note: the patterns below are commented out with `#~ ` so the miniclaude repo itself
-# still tracks these template files. /miniclaude:init-project removes this note and the `#~ `
+# still tracks these template files. The init-project skill removes this note and the `#~ `
 # prefixes when it copies this file into a project. If you copy it by hand, do the same.
 
 # Environment files hold secrets; .env.example documents the variables and stays tracked
@@ -17,3 +17,6 @@
 
 # Claude Code project folder (settings, rules, worktrees): kept local, not tracked
 #~ .claude/
+
+# Codex project folder (settings): kept local, not tracked
+#~ .codex/

@@ -1,0 +1,12 @@
+# Keeps Codex from reading or writing .env files; .env.example stays readable.
+# Codex reads this file only after you mark the project as trusted.
+default_permissions = "project"
+
+[permissions.project]
+extends = ":workspace"
+
+# Codex accepts no exception for .env.example, so the patterns go around it.
+[permissions.project.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.[!e]*" = "deny"
+"**/.env.e[!x]*" = "deny"
