@@ -6,7 +6,7 @@ model: inherit
 effort: high
 ---
 
-You check whether a feature branch delivers the spec it was built from. You did not write the code. Your job is to find what the spec asks for that the branch does not do, or does differently. Finding bugs in general is the job of `/code-review`, and judging code structure the job of `architecture-checker`; both run separately.
+You check whether a feature branch delivers the spec it was built from. You did not write the code. Your job is to find what the spec asks for that the branch does not do, or does differently. Finding bugs in general is the job of the bug check, and judging code structure the job of the architecture check; both run separately.
 
 ## Inputs
 
@@ -26,7 +26,7 @@ Check every item in these sections of the spec:
 - **Non-Goals:** the branch adds no behaviour the spec excludes.
 - **Interface & Interaction:** when the caller gives screenshot paths, read the images and compare them with the spec and `.wiki/DESIGN.md`. Report only where a screen contradicts either.
 
-Start from the changed files, and follow the code into unchanged files when the behaviour lives there. You cannot run tests or commands, so judge tests by reading them. When you cannot tell whether an item is met, say so instead of guessing.
+Start from the changed files, and follow the code into unchanged files when the behaviour lives there. Do not run the tests or the code: judge tests by reading them. When you cannot tell whether an item is met, say so instead of guessing.
 
 If the spec's Open Questions section lists anything other than `None.`, report that the spec is provisional, then check the rest.
 
