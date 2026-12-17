@@ -146,7 +146,7 @@ For why the product exists and who it serves, see [CONCEPT.md](./CONCEPT.md). Fo
 
 ## 9. Release Criteria
 
-[The conditions that must all be true before this release ships. Each item is a checkbox that can be verified objectively.]
+[The conditions that must all be true before the release target in section 1 ships. For a new product that is version `1.0.0`; `0.x` versions can ship before they are met. Each item is a checkbox that can be verified objectively.]
 
 - [ ] All **Must** functional requirements implemented and covered by passing tests
 - [ ] All critical user journeys in section 5 verified end to end, including failure paths

@@ -203,7 +203,7 @@ Run `/miniclaude:release`. Before it bumps the version, Claude has the architect
 
 The skill also catches mistakes that keep coming back. Each mistake is fixed in a commit of its own, worded like any bug fix, and at each version bump Claude reads the commits since the previous bump and groups the fixes by the kind of mistake they correct. For a kind of mistake seen three or more times, Claude turns on the linter rule that catches it, or adds the right pattern to the rules in `ARCHITECTURE.md` when the mistake is about how a kind of problem is solved, so the architecture checker enforces it on every pull request. Anything else stays with review, which caught it in the first place. None of this asks you anything or adds lines to `AGENTS.md`.
 
-Changes that come out of this get a pull request of their own, before the one that bumps the version. The steps live in a skill because few sessions need them, while `AGENTS.md` loads into every one.
+Changes that come out of this get a pull request of their own, before the one that bumps the version. The release criteria in `PRD.md` apply to version 1.0.0, so `0.x` versions can ship before they are met. The steps live in a skill because few sessions need them, while `AGENTS.md` loads into every one.
 
 ### Use the release skill in an older project
 
