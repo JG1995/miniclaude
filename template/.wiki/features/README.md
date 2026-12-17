@@ -102,11 +102,15 @@ N. **Success State:** [What does "done" look like?]
 
 ## 8. Build Order
 
-[As many or as few steps as the feature needs, in the order to build them. Each step is the smallest change that is worth a commit of its own and leaves the tests passing. Each step names the acceptance criteria it delivers by ID and never restates them. A step may deliver no criteria when other steps depend on it, such as a migration; it then names those steps. Give a reason only where the order is not the obvious one.]
+[As many or as few steps as the feature needs, in the order to build them. Each step is the smallest change that is worth a commit of its own and leaves the tests passing. Each step names the acceptance criteria it delivers by ID and never restates them. A step may deliver no criteria when other steps depend on it, such as a migration; it then names those steps. Give a reason only where the order is not the obvious one.
 
-1. [What this step builds]. Needed by steps 2 and 3.
-2. [What this step builds]. Delivers AC-2.
-3. [What this step builds]. Delivers AC-1 and AC-3. [Why it comes here, if that is not obvious.]
+Steps the feature needs in order to fit the architecture come first, and deliver no criteria. A refactor step names the rule or section of [ARCHITECTURE.md](../ARCHITECTURE.md) it brings the code back in line with, or the existing code it follows when the document has no rule for it, and states that behaviour does not change. A rule-change step gives the rule as it will read for the whole codebase, and says why its "Why it exists" no longer holds. Leave these steps out when the feature already fits.]
+
+1. Refactor: [what moves or merges], in line with [rule or section]. Behaviour does not change. Needed by step 4.
+2. Rule change: [the rule as it will read], because [why the old reason no longer holds]. Needed by step 5.
+3. [What this step builds]. Needed by steps 4 and 5.
+4. [What this step builds]. Delivers AC-2.
+5. [What this step builds]. Delivers AC-1 and AC-3. [Why it comes here, if that is not obvious.]
 ```
 
 ## When to write
@@ -126,6 +130,8 @@ Before finalizing, verify:
 - No section is blank or contains only "TBD" without being flagged as an open question at the top.
 - Every requirement listed under Requirements Covered is verified by at least one acceptance criterion, and the matching PRD rows link back to this feature spec.
 - Every acceptance criterion appears in exactly one Build Order step.
+- Every refactor step names the rule, section or existing code it follows, states that behaviour does not change, and names a step that needs it.
+- Every rule-change step gives its reason and names a step that needs it.
 
 ## Changing the Build Order
 
