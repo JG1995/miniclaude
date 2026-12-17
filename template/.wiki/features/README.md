@@ -1,6 +1,6 @@
 # Feature Specs
 
-> Authority: Feature specs own the detailed requirements of a single feature — its data, journeys, rules, edge cases, interface behavior, and acceptance criteria. They do not own product-level requirements, the delivery schedule, visual design tokens, or current architecture.
+> Authority: Feature specs own the detailed requirements of a single feature — its data, journeys, rules, edge cases, interface behavior, and acceptance criteria. They also suggest the order to build the feature's parts in. They do not own product-level requirements, the delivery schedule (when the feature is worked on and released), visual design tokens, or current architecture.
 
 Feature specs live at `.wiki/features/<FEATURE-NAME>.md`.
 
@@ -97,8 +97,16 @@ N. **Success State:** [What does "done" look like?]
 
 ## 7. Acceptance Criteria (The "Mission Accomplished" Checklist)
 
-- [ ] [Single verifiable criterion] ([FR-xxx] where it verifies a PRD requirement)
-- [ ] ...
+- [ ] **AC-1:** [Single verifiable criterion] ([FR-xxx] where it verifies a PRD requirement)
+- [ ] **AC-2:** ...
+
+## 8. Build Order
+
+[As many or as few steps as the feature needs, in the order to build them. Each step is the smallest change that is worth a commit of its own and leaves the tests passing. Each step names the acceptance criteria it delivers by ID and never restates them. A step may deliver no criteria when other steps depend on it, such as a migration; it then names those steps. Give a reason only where the order is not the obvious one.]
+
+1. [What this step builds]. Needed by steps 2 and 3.
+2. [What this step builds]. Delivers AC-2.
+3. [What this step builds]. Delivers AC-1 and AC-3. [Why it comes here, if that is not obvious.]
 ```
 
 ## When to write
@@ -117,3 +125,8 @@ Before finalizing, verify:
 - A section that does not apply says why instead of inventing feature behavior.
 - No section is blank or contains only "TBD" without being flagged as an open question at the top.
 - Every requirement listed under Requirements Covered is verified by at least one acceptance criterion, and the matching PRD rows link back to this feature spec.
+- Every acceptance criterion appears in exactly one Build Order step.
+
+## Changing the Build Order
+
+The Build Order guides the build; it does not bind it. The acceptance criteria say what must be true at the end, and the order is only the best known way to get there. When the code shows a better order, update the section, and commit the update together with the code that made it necessary, not in a commit of its own. Edit the steps in place instead of adding corrections or notes, so the section always shows one current order.
