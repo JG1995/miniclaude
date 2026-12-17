@@ -13,7 +13,7 @@ Create a feature spec file when the feature is next to be built; [When to write]
 
 ## Open Questions
 
-[Only consequential choices that remain unresolved after repository inspection and conventional defaults. For each question, name the affected section and what its answer unblocks. Do not list routine component mechanics, implementation details, or choices settled by existing product, accessibility, security, or platform conventions. Write `None.` when no consequential question remains. Any other entry marks this feature spec provisional and blocks delivery planning.]
+[Only consequential choices that remain unresolved after repository inspection and conventional defaults. For each question, name the affected section and what its answer unblocks. Do not list routine component mechanics, implementation details, or choices settled by existing product, accessibility, security, or platform conventions. Write `None.` when no consequential question remains. Any other entry marks this feature spec provisional: the feature is not built until the user has answered it.]
 
 ## 1. Executive Summary
 
