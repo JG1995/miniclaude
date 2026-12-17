@@ -19,8 +19,8 @@ A release is also the moment to look at the whole project instead of one branch.
 
    Leave the rest to review, which caught them in the first place.
 
-4. If steps 2 and 3 changed tracked files, get those changes merged before you continue, so the version bump has a pull request of its own.
+4. If steps 2 and 3 changed tracked files, open a pull request for those changes. Continue once the user has approved it and it is merged, so the version bump has a pull request of its own.
 
-5. Choose the version by SemVer, from what changed since the previous one. The first version is `0.1.0`. `1.0.0` is the first release that meets the release criteria in `.wiki/PRD.md`.
+5. Choose the version by SemVer, from what changed since the previous one. The first version is `0.1.0`. `1.0.0` is the first release that meets the release criteria in `.wiki/PRD.md`; `0.x` versions do not have to meet them.
 
 6. Bump the version everywhere the project records it, in a pull request of its own, from a commit on `main` whose CI passed.

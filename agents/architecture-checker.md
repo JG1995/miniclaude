@@ -38,14 +38,14 @@ In branch mode, start from the changed code, and follow it into unchanged code w
 - **Changed rules:** each rule the branch changes passes the tests below. Find these changes in the branch's diff of `.wiki/ARCHITECTURE.md` and of the lint or test checks that enforce the rules. Code that matches a rule only because the branch changed that rule is not yet a pass. A rule the branch adds passes when its "Why it exists" names something concrete that breaks without it.
 - **Section 3:** existing code that breaks a rule, including a rule the branch changed, is listed in section 3, and the entries whose gap the code has closed are gone.
 
-In whole-codebase mode, also check the document against the project's history since the last version tag, or the last three months when there is no tag:
+In whole-codebase mode, also check the document against the project's history since the previous version bump, which is the last commit that changed the version number the project records, or the last three months when there is none:
 
 - rules that commit messages name as having made a feature awkward;
 - section 3 entries that pile up under one rule;
 - rules whose "Why it exists" no longer holds;
 - section 4 decisions whose condition for revisiting has been met;
 - one kind of problem solved in two ways across the codebase;
-- files that change in most commits and keep growing. List them with `git log --since=<date> --format= --name-only | sort | uniq -c | sort -rn | head -20`, then read the top ones for more than one responsibility.
+- files that change in most commits and keep growing. List them with `git log <bump>..HEAD --format= --name-only | sort | uniq -c | sort -rn | head -20`, or with `--since='3 months ago'` in place of `<bump>..HEAD`, then read the top ones for more than one responsibility.
 
 ## Code or document
 
