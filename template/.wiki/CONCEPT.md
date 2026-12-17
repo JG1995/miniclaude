@@ -34,7 +34,7 @@
 
 ## Target Audience
 
-> Fill this in first. The project scope (hobbyist solo-dev, startup team, enterprise product) changes how the agents calibrate ceremony, testing, and review. If you leave this blank, agents default to hobbyist solo-dev.
+> Fill this in first, because the requirements and their priorities follow from who the product is for. It does not change how the product is built: every project follows the whole workflow in `AGENTS.md`, whatever its size.
 
 | Segment         | Description                        | Key Need             |
 | --------------- | ---------------------------------- | -------------------- |
