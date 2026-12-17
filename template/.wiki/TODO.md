@@ -14,7 +14,7 @@ No work is planned yet.
 
 ## Proposed Architecture Changes
 
-Changes to [ARCHITECTURE.md](./ARCHITECTURE.md) that came up during a build and are not accepted yet. For each, give the rule to change, the reason, and the work that showed the need for it. The next feature spec takes them into account. Delete an entry once a spec plans the change, or once it is decided that the rule stays.
+Changes to [ARCHITECTURE.md](./ARCHITECTURE.md) that came up during a build and are not accepted yet. For each, give the rule to change or add, the reason, and the work that showed the need for it. The next feature spec takes them into account. Delete an entry once a spec plans the change, or once it is decided that the rule stays.
 
 None.
 

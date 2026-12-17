@@ -28,7 +28,7 @@ The feature to specify is the one the user named when they started this skill.
 
 6. Reread the written spec against each item of the Validation list in the README and fix what fails. Link the spec from each functional requirement in `PRD.md` it covers. Do not add or change requirements in `PRD.md`. When no requirement covers the feature, the template says how to record that.
 
-7. Report the spec path, the decisions the user made, the defaults you chose that materially shape the feature, each rule change the Build Order plans with its reason, the requirement you suggest adding to `PRD.md` when none covers the feature, and any open question that still blocks delivery planning. Leave obvious mechanics and refactor steps out of the report.
+7. Report the spec path, the decisions the user made, the defaults you chose that materially shape the feature, each architecture change the Build Order plans with its reason, including new rules and a first architecture, the requirement you suggest adding to `PRD.md` when none covers the feature, and any open question that still blocks delivery planning. Leave obvious mechanics and refactor steps out of the report.
 
 Do not start implementing. Suggest building the feature in a fresh session, so the build starts from the spec and not from this interview. Say that the spec is not committed yet, so that session has to start in this checkout: a new worktree does not contain uncommitted files.
 
@@ -53,7 +53,12 @@ For each part of the feature, ask whether it would land where `.wiki/ARCHITECTUR
 - **The document:** plan a rule-change step. Moving a responsibility to another module counts as one.
 - **Neither:** the feature cannot be built cleanly as specified. Ask the user, and recommend the change to the feature that would make it fit.
 
-Plan only what this feature needs in order to fit. General cleanup belongs to the architecture check before a release. Refactors and rule changes are your decision, like the order, so do not ask the user about them.
+Two cases have no rule to test against:
+
+- **A missing rule:** when the feature needs a boundary the document does not record, or brings back a kind of problem the code already solves without a rule for it, plan a new-rule step.
+- **No architecture yet:** when `.wiki/ARCHITECTURE.md` still holds only placeholders, plan the first architecture, with the toolchain that enforces it, as the first step. Take the system shape from the product's requirements and constraints and from any code that exists, and add only the rules this feature needs.
+
+Plan only what this feature needs in order to fit. General cleanup belongs to the architecture check before a release. Refactors, rules and the first architecture are your decision, like the order, so do not ask the user about them.
 
 ## Ask
 
