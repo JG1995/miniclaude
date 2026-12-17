@@ -175,7 +175,7 @@ The copied `AGENTS.md` asks for up to three checks of the branch before a pull r
 
 | Check | Claude Code | Codex |
 | --- | --- | --- |
-| Bugs in the changes | `/code-review` | `check-bugs` skill |
+| Bugs in the changes | `/code-review <base>...<branch>` | `check-bugs` skill |
 | Architecture | `miniclaude:architecture-checker` agent | `check-architecture` skill |
 | Spec, when there is one | `miniclaude:spec-checker` agent | `check-spec` skill |
 
@@ -184,7 +184,7 @@ Both tools use the same architecture and spec checkers:
 - The architecture checker checks the branch against `.wiki/ARCHITECTURE.md`: where each responsibility went, the document's rules, whether the branch solves each problem the way the codebase already does, and whether it bolts a feature onto unrelated code. For each disagreement it says whether the code or the document should change. Claude weighs each finding, changes that side where the finding holds, and says in the pull request why where it does not.
 - The spec checker checks the branch against the spec it implements: each acceptance criterion, constraint, and listed edge case, and anything the spec rules out. A bug review cannot find a requirement that was never built, because missing code is not in the diff.
 
-Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness. Both run on the session's model at high effort.
+Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness and adds the tests the spec checker finds missing. Both run on the session's model at high effort.
 
 In Claude Code, `/code-review` reuses the last effort level you typed when none is given, so typing `/code-review high` once sets the depth of later reviews.
 
@@ -195,7 +195,7 @@ The copied `AGENTS.md` has Claude set up CI as soon as the project has tests. CI
 - The run on a pull request shows the test results without relying on Claude's own report. It starts from a clean checkout, so code that depends on a git-ignored file, such as `.env`, fails there even when it works locally.
 - The run on `main` finds branches that each pass but break `main` together. Claude checks the latest one before it starts a branch and fixes a failure first, so you do not have to watch for failures.
 
-Claude merges a pull request only when its CI passes, always by rebasing, so `main` has no merge commits, and deletes the branch in the same command. It bumps the version only from a commit on `main` whose CI passed. These are instructions, so nothing blocks a merge that ignores them. To have GitHub enforce the first one, require the CI check in a [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). On private repositories that needs a paid GitHub plan.
+Claude merges a pull request only when you have approved it in the conversation and its CI passes, always by rebasing, so `main` has no merge commits, and deletes the branch in the same command. It bumps the version only from a commit on `main` whose CI passed. These are instructions, so nothing blocks a merge that ignores them. To have GitHub enforce passing CI, require the CI check in a [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). On private repositories that needs a paid GitHub plan.
 
 ## Release a version
 
