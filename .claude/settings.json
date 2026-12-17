@@ -1,0 +1,6 @@
+{
+  "claudeMdExcludes": [
+    "**/template/CLAUDE.md",
+    "**/template/AGENTS.md"
+  ]
+}

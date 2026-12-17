@@ -14,11 +14,9 @@ Both tools install the same repository. What only one of them needs is kept apar
 | `template/` | Starter files that `init-project` copies into a project | Both |
 | `.claude-plugin/`, `.codex-plugin/` | The plugin manifest for each tool | One each |
 | `.claude-plugin/marketplace.json` | Lets you install the plugin straight from this repository | Both |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/` | Rules and settings for working on miniclaude itself; not part of the plugin | Both |
 
-- Keep wording in `skills/`, `agents/` and `template/AGENTS.md` free of one tool's commands. What only Claude Code needs goes in `template/CLAUDE.md`, and what only Codex needs goes in `codex/`.
-- Settings for target projects go in `template/.claude/` and `template/.codex/`, because plugins cannot install them directly.
-- Both manifests hold the version. Change them together in a version bump.
-- Add hooks in `hooks/hooks.json` when you need them.
+The rules for changing these files are in `AGENTS.md`. The instructions in `template/` are meant for other projects, so `.claude/settings.json` keeps Claude Code from loading them while you work on this one.
 
 ## Try it locally
 
