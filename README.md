@@ -175,10 +175,6 @@ Both tools use the same architecture and spec checkers:
 
 Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness. Both run on the session's model at high effort.
 
-Before each version bump, Claude has the architecture checker review the whole codebase and the document itself: rules that keep getting in the way, gaps that pile up, decisions whose condition for revisiting has been met, and files that change in most commits and keep growing.
-
-The same step catches mistakes that keep coming back. Each mistake is fixed in a commit of its own, worded like any bug fix, and at each version bump Claude reads the commits since the previous bump and groups the fixes by the kind of mistake they correct. For a kind of mistake seen three or more times, Claude turns on the linter rule that catches it, or adds the right pattern to the rules in `ARCHITECTURE.md` when the mistake is about how a kind of problem is solved, so the architecture checker enforces it on every pull request. Anything else stays with review, which caught it in the first place. None of this asks you anything or adds lines to `AGENTS.md`.
-
 In Claude Code, `/code-review` reuses the last effort level you typed when none is given, so typing `/code-review high` once sets the depth of later reviews.
 
 ## Run the checks in CI
@@ -189,3 +185,15 @@ The copied `AGENTS.md` has Claude set up CI as soon as the project has tests. CI
 - The run on `main` finds branches that each pass but break `main` together. Claude checks the latest one before it starts a branch and fixes a failure first, so you do not have to watch for failures.
 
 Claude merges a pull request only when its CI passes, always by rebasing, so `main` has no merge commits, and deletes the branch in the same command. It bumps the version only from a commit on `main` whose CI passed. These are instructions, so nothing blocks a merge that ignores them. To have GitHub enforce the first one, require the CI check in a [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). On private repositories that needs a paid GitHub plan.
+
+## Release a version
+
+Run `/miniclaude:release`. Before it bumps the version, Claude has the architecture checker review the whole codebase and the document itself: rules that keep getting in the way, gaps that pile up, decisions whose condition for revisiting has been met, and files that change in most commits and keep growing.
+
+The skill also catches mistakes that keep coming back. Each mistake is fixed in a commit of its own, worded like any bug fix, and at each version bump Claude reads the commits since the previous bump and groups the fixes by the kind of mistake they correct. For a kind of mistake seen three or more times, Claude turns on the linter rule that catches it, or adds the right pattern to the rules in `ARCHITECTURE.md` when the mistake is about how a kind of problem is solved, so the architecture checker enforces it on every pull request. Anything else stays with review, which caught it in the first place. None of this asks you anything or adds lines to `AGENTS.md`.
+
+Changes that come out of this get a pull request of their own, before the one that bumps the version. The steps live in a skill because few sessions need them, while `AGENTS.md` loads into every one.
+
+### Use the release skill in an older project
+
+Projects set up with version 0.13.0 or earlier have the release steps in `AGENTS.md`, or in `CLAUDE.md` if the project keeps its rules there. They still work. To load them only when you release, replace the line that starts with "Releases follow SemVer" with the one from `template/AGENTS.md`, and commit the file on a branch.

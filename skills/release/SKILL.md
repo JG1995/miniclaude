@@ -1,0 +1,26 @@
+---
+name: release
+description: Release a new version of a project set up with miniclaude. Checks the whole codebase against .wiki/ARCHITECTURE.md, turns mistakes that keep coming back into lint or architecture rules, then bumps the version in a pull request of its own. Use when the user asks for a release or a version bump. Not for merging a feature branch, publishing or deploying.
+---
+
+# Release a version
+
+A release is also the moment to look at the whole project instead of one branch. Do that first, then bump the version.
+
+## Steps
+
+1. Check the latest CI run on `main`. If it failed, fix that first.
+
+2. Run miniclaude's architecture check on the whole codebase. Update `.wiki/ARCHITECTURE.md` from its findings, and schedule the refactors they call for in `.wiki/TODO.md` or `.wiki/BACKLOG.md`.
+
+3. Look for mistakes that keep coming back. Read the messages of all commits since the previous version bump, or of all commits when there is none, and group the fixes by the kind of mistake they correct. For each kind seen three or more times:
+   - turn on the linter rule that catches it, as an error; or
+   - when the mistake is about how a kind of problem is solved, add the right pattern to the rules in `.wiki/ARCHITECTURE.md`.
+
+   Leave the rest to review, which caught them in the first place.
+
+4. If steps 2 and 3 changed tracked files, get those changes merged before you continue, so the version bump has a pull request of its own.
+
+5. Choose the version by SemVer, from what changed since the previous one. The first version is `0.1.0`. `1.0.0` is the first release that meets the release criteria in `.wiki/PRD.md`.
+
+6. Bump the version everywhere the project records it, in a pull request of its own, from a commit on `main` whose CI passed.
