@@ -27,6 +27,6 @@ Ideas, planned work, and the backlog are git-ignored planning notes, so their li
 Code, tests, and configuration show what the product does now. The documents here say what it is meant to do and how it is meant to be built, so a difference between the two does not mean that the document is wrong:
 
 - **`ARCHITECTURE.md`:** the Architecture section of the project's `AGENTS.md` says whether the code or the document changes.
-- **Feature specs, `PRD.md` and `DESIGN.md`:** change the code, unless the document is the one that is wrong. Then correct `DESIGN.md` yourself, propose the edit to `PRD.md`, and ask the user when a feature cannot be built as its spec says.
+- **Feature specs, `PRD.md` and `DESIGN.md`:** change the code, unless the document is the one that is wrong. Then correct `DESIGN.md` yourself and propose the edit to `PRD.md`. For a feature spec, the project's `AGENTS.md` says what you correct yourself and when to ask the user.
 
 Treat proposals and plans as intent, not as proof that a behavior has shipped.
