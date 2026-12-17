@@ -97,8 +97,8 @@ N. **Success State:** [What does "done" look like?]
 
 ## 7. Acceptance Criteria (The "Mission Accomplished" Checklist)
 
-- [ ] **AC-1:** [Single verifiable criterion] ([FR-xxx] where it verifies a PRD requirement)
-- [ ] **AC-2:** ...
+- **AC-1:** [Single verifiable criterion] ([FR-xxx] where it verifies a PRD requirement)
+- **AC-2:** ...
 
 ## 8. Build Order
 
