@@ -157,6 +157,20 @@ Projects set up with version 0.14.0 or earlier let Claude change the architectur
 3. Run `/miniclaude:spec <feature>` for each spec that is not built yet, and ask it to check how the feature fits the architecture.
 4. Commit the changed files on a branch.
 
+### Resolve conflicting instructions in an older project
+
+In projects set up with version 0.15.0 or earlier, some instructions contradict each other or leave Claude guessing, such as whether the code or the document is right when they disagree, which work needs a spec, and who approves a pull request. If the project predates the [architecture changes in specs](#plan-architecture-changes-in-the-spec-in-an-older-project), do that update first. Then:
+
+1. Copy `template/.wiki/features/README.md` over `.wiki/features/README.md`.
+2. In `AGENTS.md`, or in `CLAUDE.md` if the project keeps its rules there, replace the Core Guidelines, Architecture and Workflow sections with the ones from `template/AGENTS.md`. Keep the product description and any lines the project added.
+3. In `CLAUDE.md`, add the Claude Code section from `template/CLAUDE.md`, or replace the one it has.
+4. In `.wiki/INDEX.md`, replace the line on planned work and the Documentation lifecycle and Source of truth sections with the ones from `template/.wiki/INDEX.md`. If the project keeps its rules in `CLAUDE.md`, change the mentions of `AGENTS.md` in them.
+5. In `.wiki/ARCHITECTURE.md`, replace the paragraph that starts with "This document is not fixed" with the one from the template, with the same change.
+6. In `.wiki/CONCEPT.md`, replace the note under Target Audience that starts with "Fill this in first" with the one from the template, also with that change.
+7. In `.wiki/TODO.md`, add the Proposed Architecture Changes section from the template, and move proposals already in the file there.
+8. Run `/miniclaude:spec <feature>` for each spec that is not built yet, and ask it to name the constraints and edge cases each build step handles.
+9. Commit the changed files on a branch. `TODO.md` is not tracked.
+
 ## Keep the architecture coherent
 
 The copied `AGENTS.md` asks Claude to build the project as if one developer wrote all of it: each responsibility in the module `.wiki/ARCHITECTURE.md` gives it, and the same pattern wherever the same kind of problem comes up.
