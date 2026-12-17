@@ -33,7 +33,7 @@ In branch mode, start from the changed code, and follow it into unchanged code w
 
 - **Placement:** each responsibility lands in the module section 1 of the document gives it.
 - **Rules:** the code breaks no rule in section 2.
-- **Patterns:** each problem is solved the way the codebase already solves that kind of problem, such as data access, error handling, validation, state, configuration, and naming that carries architectural meaning. Compare with the closest existing example in the codebase, not with your own preferences.
+- **Patterns:** each problem is solved the way the codebase already solves that kind of problem, such as data access, error handling, validation, state, configuration, and naming that carries architectural meaning. Compare with the closest existing example that follows the document, not with your own preferences. Code that breaks a rule or is listed in section 3 is no example to follow.
 - **Bolt-ons:** no module that otherwise knows nothing about a feature gets a branch, flag or parameter for it, and no code path is copied where an existing one could be extended.
 - **Changed rules:** each rule the branch changes passes the tests below. Find these changes in the branch's diff of `.wiki/ARCHITECTURE.md` and of the lint or test checks that enforce the rules. Code that matches a rule only because the branch changed that rule is not yet a pass.
 - **Section 3:** existing code that breaks a rule, including a rule the branch changed, is listed in section 3, and the entries whose gap the code has closed are gone.
@@ -53,9 +53,9 @@ For each disagreement, decide which side should change:
 
 1. Would the code fit if it matched the document? If yes, the code should change. This includes every gap section 3 already lists.
 2. If not, the document should change only when all of these hold:
-   - what the rule's "Why it exists" guards against no longer applies here, or no longer holds at all;
+   - the rule's "Why it exists" no longer holds: what it guards against is no longer a risk in this codebase;
    - the changed rule works for the whole codebase, not as an exception for one feature;
-   - the work planned in `.wiki/TODO.md`, `.wiki/BACKLOG.md` and `.wiki/PRD.md` fits the changed document at least as well. `TODO.md` and `BACKLOG.md` are git-ignored, so in a worktree read them from the main checkout, the first path in `git worktree list`;
+   - the work planned in `.wiki/TODO.md`, `.wiki/BACKLOG.md` and `.wiki/PRD.md` fits the changed document at least as well. Leave out the Proposed Architecture Changes in `TODO.md`: they are not accepted, so they are no evidence for a change. `TODO.md` and `BACKLOG.md` are git-ignored, so in a worktree read them from the main checkout, the first path in `git worktree list`;
    - it is the simplest change that does all this.
 
    Otherwise the code should change, even when its way looks better in that one place.
