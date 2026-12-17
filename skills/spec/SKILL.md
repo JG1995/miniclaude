@@ -18,9 +18,9 @@ The feature to specify is the one the user named when they started this skill.
    - If `.wiki/features/README.md` does not exist, stop and tell the user to run miniclaude's `init-project` skill first.
    - If the user named no feature, ask which one to specify.
 
-2. Gather what is already decided. Read `.wiki/features/README.md`, `.wiki/CONCEPT.md`, `.wiki/PRD.md`, any spec in `.wiki/features/` that this feature touches, and the code it will build on. Read `.wiki/DESIGN.md` when the feature has UI. Placeholder text left in a wiki template is not a decision. If a spec for this feature already exists, revise it instead of writing a second one.
+2. Gather what is already decided. Read `.wiki/features/README.md`, `.wiki/CONCEPT.md`, `.wiki/PRD.md`, `.wiki/ARCHITECTURE.md`, any spec in `.wiki/features/` that this feature touches, any architecture change proposed in `.wiki/TODO.md`, and the code it will build on. Read `.wiki/DESIGN.md` when the feature has UI. Placeholder text left in a wiki template is not a decision. If a spec for this feature already exists, revise it instead of writing a second one.
 
-3. Draft the spec internally and settle every uncertainty you can without the user. See [Settle before asking](#settle-before-asking). Write the Build Order as part of the draft, from the dependencies you saw in the code in step 2. The order is your decision, so do not ask the user about it.
+3. Draft the spec internally and settle every uncertainty you can without the user. See [Settle before asking](#settle-before-asking). Check how the feature fits the architecture. See [Check the fit](#check-the-fit). Write the Build Order as part of the draft, from that check and the dependencies you saw in the code in step 2. The order is your decision, so do not ask the user about it.
 
 4. Ask the user about what is left. See [Ask](#ask). Ask nothing when step 3 already gives a coherent spec.
 
@@ -28,7 +28,7 @@ The feature to specify is the one the user named when they started this skill.
 
 6. Reread the written spec against each item of the Validation list in the README and fix what fails. Link the spec from each `PRD.md` requirement it covers. Do not add or change requirements in `PRD.md`. When no requirement covers the feature, the template says how to record that.
 
-7. Report the spec path, the decisions the user made, the defaults you chose that materially shape the feature, and any open question that still blocks delivery planning. Leave obvious mechanics out of the report.
+7. Report the spec path, the decisions the user made, the defaults you chose that materially shape the feature, each rule change the Build Order plans with its reason, and any open question that still blocks delivery planning. Leave obvious mechanics and refactor steps out of the report.
 
 Do not start implementing. Suggest building the feature in a fresh session, so the build starts from the spec and not from this interview. Say that the spec is not committed yet, so that session has to start in this checkout: a new worktree does not contain uncommitted files.
 
@@ -42,6 +42,18 @@ Resolve each uncertainty with the first of these that gives a safe answer:
 4. The simplest behavior that is cheap to change later.
 
 Do not ask a question because the template has a field for it. The template checks coverage. It does not ask for product complexity.
+
+## Check the fit
+
+Decide here what the architecture needs for this feature, because the build does not change the architecture on its own.
+
+For each part of the feature, ask whether it would land where `.wiki/ARCHITECTURE.md` puts that responsibility, built the way the codebase already solves that kind of problem. Where it would not, use the tests in the "Code or document" section of `../../agents/architecture-checker.md`, relative to this file, to decide which side should change:
+
+- **The code:** plan a refactor step.
+- **The document:** plan a rule-change step. Moving a responsibility to another module counts as one.
+- **Neither:** the feature cannot be built cleanly as specified. Ask the user, and recommend the change to the feature that would make it fit.
+
+Plan only what this feature needs in order to fit. General cleanup belongs to the architecture check before a release. Refactors and rule changes are your decision, like the order, so do not ask the user about them.
 
 ## Ask
 

@@ -137,6 +137,8 @@ Run `/miniclaude:spec <feature>`. It settles what the repository, the wiki, and 
 
 The spec ends with a build order: small steps, each naming the acceptance criteria it delivers. Claude works the order out from the code the feature builds on and does not ask you about it. The copied `AGENTS.md` has Claude build one step at a time, with the tests first and a commit after each step. Less capable models need this most: without it they tend to build the whole feature at once, test at the end, and lose track on the way. The order is a guide: when the code shows a better one, Claude updates the spec in the same commit as the code that made the change necessary.
 
+The spec also plans what the feature needs in order to fit the architecture, as the first steps of the build order: refactors that bring drifted code back in line with `.wiki/ARCHITECTURE.md`, and changes to a rule that no longer holds. Claude decides these while it writes the spec, because it then has the whole feature in view and no code is written yet. That also lets you write specs with a stronger model and build with a cheaper one, which follows written steps well but is more often confidently wrong about whether a rule should change. Claude lists the planned rule changes when it reports the spec, so you can object before the build.
+
 ### Add the build order to an older project
 
 Projects set up with version 0.12.0 or earlier have no build order in their specs or in `AGENTS.md`. If the project still ignores its wiki, [track it](#track-the-wiki-in-an-older-project) first, because Claude commits a changed order together with the code. Then:
@@ -146,11 +148,20 @@ Projects set up with version 0.12.0 or earlier have no build order in their spec
 3. Run `/miniclaude:spec <feature>` for each spec that is not built yet, and ask it to add the criterion IDs and the build order. Specs of finished features can stay as they are.
 4. Commit the changed files on a branch.
 
+### Plan architecture changes in the spec in an older project
+
+Projects set up with version 0.14.0 or earlier let Claude change the architecture while it builds. If the specs have no build order yet, [add it](#add-the-build-order-to-an-older-project) first. Then:
+
+1. Copy `template/.wiki/features/README.md` over `.wiki/features/README.md`.
+2. In `AGENTS.md`, or in `CLAUDE.md` if the project keeps its rules there, replace the paragraph that starts with "Aside from this requirement" and the Architecture section with the ones from `template/AGENTS.md`.
+3. Run `/miniclaude:spec <feature>` for each spec that is not built yet, and ask it to check how the feature fits the architecture.
+4. Commit the changed files on a branch.
+
 ## Keep the architecture coherent
 
 The copied `AGENTS.md` asks Claude to build the project as if one developer wrote all of it: each responsibility in the module `.wiki/ARCHITECTURE.md` gives it, and the same pattern wherever the same kind of problem comes up.
 
-When a feature does not fit, Claude asks whether it would fit if the code matched `ARCHITECTURE.md`. If so, the code has drifted, and Claude refactors it first, in commits that do not change behaviour. If not, the document may be wrong: Claude changes a rule when its stated reason no longer holds, and then for the whole codebase rather than as an exception for one feature. The architecture checker then tests each such change in more detail. Claude commits each change to the document together with the code that needed it.
+When a feature does not fit, Claude asks whether it would fit if the code matched `ARCHITECTURE.md`. If so, the code has drifted, and Claude refactors it first, in commits that do not change behaviour. It may do this at any time, also during a build and across many files, because such a refactor applies the architecture and does not change it. If not, the document may be wrong: Claude changes a rule when its stated reason no longer holds, and then for the whole codebase rather than as an exception for one feature. It decides this when it [writes the spec](#specify-a-feature). When it finds during a build that a rule should change, it proposes the change in `.wiki/TODO.md` and builds without it, and the next spec takes the proposal into account. The architecture checker tests each rule change in more detail before the pull request, and can still find that the document should change. Claude commits each change to the document together with the code that needed it.
 
 Claude makes these decisions without asking. It stops and asks you only when a feature cannot be built cleanly as specified, or when building it would change existing core functionality or behaviour.
 
