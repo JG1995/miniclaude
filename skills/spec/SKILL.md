@@ -20,7 +20,7 @@ The feature to specify is the one the user named when they started this skill.
 
 2. Gather what is already decided. Read `.wiki/features/README.md`, `.wiki/CONCEPT.md`, `.wiki/PRD.md`, any spec in `.wiki/features/` that this feature touches, and the code it will build on. Read `.wiki/DESIGN.md` when the feature has UI. Placeholder text left in a wiki template is not a decision. If a spec for this feature already exists, revise it instead of writing a second one.
 
-3. Draft the spec internally and settle every uncertainty you can without the user. See [Settle before asking](#settle-before-asking).
+3. Draft the spec internally and settle every uncertainty you can without the user. See [Settle before asking](#settle-before-asking). Write the Build Order as part of the draft, from the dependencies you saw in the code in step 2. The order is your decision, so do not ask the user about it.
 
 4. Ask the user about what is left. See [Ask](#ask). Ask nothing when step 3 already gives a coherent spec.
 

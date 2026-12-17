@@ -135,6 +135,17 @@ Other design skills you have installed help shape the document. `design-system` 
 
 Run `/miniclaude:spec <feature>`. It settles what the repository, the wiki, and convention already answer, asks you only about the decisions that have no safe default, then writes the spec to `.wiki/features/`. Build the feature in a fresh session in the same checkout: the spec is not committed yet, so a new worktree would not have it.
 
+The spec ends with a build order: small steps, each naming the acceptance criteria it delivers. Claude works the order out from the code the feature builds on and does not ask you about it. The copied `AGENTS.md` has Claude build one step at a time, with the tests first and a commit after each step. Less capable models need this most: without it they tend to build the whole feature at once, test at the end, and lose track on the way. The order is a guide: when the code shows a better one, Claude updates the spec in the same commit as the code that made the change necessary.
+
+### Add the build order to an older project
+
+Projects set up with version 0.12.0 or earlier have no build order in their specs or in `AGENTS.md`. If the project still ignores its wiki, [track it](#track-the-wiki-in-an-older-project) first, because Claude commits a changed order together with the code. Then:
+
+1. Copy `template/.wiki/features/README.md` over `.wiki/features/README.md`.
+2. In `AGENTS.md`, or in `CLAUDE.md` if the project keeps its rules there, replace the line that starts with "When implementing a feature" with the one from `template/AGENTS.md`.
+3. Run `/miniclaude:spec <feature>` for each spec that is not built yet, and ask it to add the criterion IDs and the build order. Specs of finished features can stay as they are.
+4. Commit the changed files on a branch.
+
 ## Keep the architecture coherent
 
 The copied `AGENTS.md` asks Claude to build the project as if one developer wrote all of it: each responsibility in the module `.wiki/ARCHITECTURE.md` gives it, and the same pattern wherever the same kind of problem comes up.
