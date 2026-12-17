@@ -102,15 +102,16 @@ N. **Success State:** [What does "done" look like?]
 
 ## 8. Build Order
 
-[As many or as few steps as the feature needs, in the order to build them. Each step is the smallest change that is worth a commit of its own and leaves the tests passing. Each step names the acceptance criteria it delivers by ID and never restates them. A step may deliver no criteria when other steps depend on it, such as a migration; it then names those steps. Give a reason only where the order is not the obvious one.
+[As many or as few steps as the feature needs, in the order to build them. Each step is the smallest change that is worth a commit of its own and leaves the tests passing. Each step names the acceptance criteria it delivers by ID, and the constraint groups from section 4 and the cases from section 5 it handles by name, and never restates them. A step may deliver no criteria when it handles constraints or cases, or when other steps depend on it, such as a migration; it then names those steps. Give a reason only where the order is not the obvious one.
 
-Steps the feature needs in order to fit the architecture come first, and deliver no criteria. A refactor step names the rule or section of [ARCHITECTURE.md](../ARCHITECTURE.md) it brings the code back in line with, or the existing code it follows when the document has no rule for it, and states that behaviour does not change. A rule-change step gives the rule as it will read for the whole codebase, and says why its "Why it exists" no longer holds. Leave these steps out when the feature already fits.]
+Steps the feature needs in order to fit the architecture come first, and deliver no criteria. A refactor step names the rule or section of [ARCHITECTURE.md](../ARCHITECTURE.md) it brings the code back in line with, or the existing code it follows when the document has no rule for it, and states that behaviour does not change. A rule-change step gives the rule as it will read for the whole codebase, and says why its "Why it exists" no longer holds. A new-rule step gives the rule, how it is enforced, and what breaks without it. When `ARCHITECTURE.md` still holds only placeholders, the first step writes the first architecture: `First architecture: [system shape]`, with a nested bullet for each rule this feature needs and each decision behind it, so the build has nothing left to decide. The same step sets up whatever the project lacks of the typecheck, linter and test runner, so the rules are enforced from the start. CI goes in the first step that has tests. Leave these steps out when the feature already fits.]
 
-1. Refactor: [what moves or merges], in line with [rule or section]. Behaviour does not change. Needed by step 4.
-2. Rule change: [the rule as it will read], because [why the old reason no longer holds]. Needed by step 5.
-3. [What this step builds]. Needed by steps 4 and 5.
-4. [What this step builds]. Delivers AC-2.
-5. [What this step builds]. Delivers AC-1 and AC-3. [Why it comes here, if that is not obvious.]
+1. Refactor: [what moves or merges], in line with [rule or section]. Behaviour does not change. Needed by step 5.
+2. Rule change: [the rule as it will read], because [why the old reason no longer holds]. Needed by step 6.
+3. New rule: [the rule], enforced by [lint rule, test or convention], because [what breaks without it]. Needed by step 6.
+4. [What this step builds]. Needed by steps 5 and 6.
+5. [What this step builds]. Delivers AC-2. Handles [constraint group] and [case].
+6. [What this step builds]. Delivers AC-1 and AC-3. Handles [case]. [Why it comes here, if that is not obvious.]
 ```
 
 ## When to write
@@ -132,8 +133,9 @@ Before finalizing, verify:
 - No section is blank or contains only "TBD" without being flagged as an open question at the top.
 - Every requirement listed under Requirements Covered is verified by at least one acceptance criterion, and the matching rows of the PRD's functional requirements link back to this feature spec. The other PRD tables hold no links.
 - Every acceptance criterion appears in exactly one Build Order step.
+- Every constraint group in section 4 and every case in section 5 appears in at least one Build Order step.
 - Every refactor step names the rule, section or existing code it follows, states that behaviour does not change, and names a step that needs it.
-- Every rule-change step gives its reason and names a step that needs it.
+- Every rule-change or new-rule step gives its reason and names a step that needs it.
 
 ## Changing the Build Order
 

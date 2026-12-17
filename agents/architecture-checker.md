@@ -35,7 +35,7 @@ In branch mode, start from the changed code, and follow it into unchanged code w
 - **Rules:** the code breaks no rule in section 2.
 - **Patterns:** each problem is solved the way the codebase already solves that kind of problem, such as data access, error handling, validation, state, configuration, and naming that carries architectural meaning. Compare with the closest existing example that follows the document, not with your own preferences. Code that breaks a rule or is listed in section 3 is no example to follow.
 - **Bolt-ons:** no module that otherwise knows nothing about a feature gets a branch, flag or parameter for it, and no code path is copied where an existing one could be extended.
-- **Changed rules:** each rule the branch changes passes the tests below. Find these changes in the branch's diff of `.wiki/ARCHITECTURE.md` and of the lint or test checks that enforce the rules. Code that matches a rule only because the branch changed that rule is not yet a pass.
+- **Changed rules:** each rule the branch changes passes the tests below. Find these changes in the branch's diff of `.wiki/ARCHITECTURE.md` and of the lint or test checks that enforce the rules. Code that matches a rule only because the branch changed that rule is not yet a pass. A rule the branch adds passes when its "Why it exists" names something concrete that breaks without it.
 - **Section 3:** existing code that breaks a rule, including a rule the branch changed, is listed in section 3, and the entries whose gap the code has closed are gone.
 
 In whole-codebase mode, also check the document against the project's history since the last version tag, or the last three months when there is no tag:
