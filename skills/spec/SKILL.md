@@ -26,9 +26,9 @@ The feature to specify is the one the user named when they started this skill.
 
 5. Write the spec to `.wiki/features/<FEATURE-NAME>.md` from the README template. Record a decision the user chose to defer under Open Questions. Otherwise that section reads `None.`
 
-6. Reread the written spec against each item of the Validation list in the README and fix what fails. Link the spec from each `PRD.md` requirement it covers. Do not add or change requirements in `PRD.md`. When no requirement covers the feature, the template says how to record that.
+6. Reread the written spec against each item of the Validation list in the README and fix what fails. Link the spec from each functional requirement in `PRD.md` it covers. Do not add or change requirements in `PRD.md`. When no requirement covers the feature, the template says how to record that.
 
-7. Report the spec path, the decisions the user made, the defaults you chose that materially shape the feature, each rule change the Build Order plans with its reason, and any open question that still blocks delivery planning. Leave obvious mechanics and refactor steps out of the report.
+7. Report the spec path, the decisions the user made, the defaults you chose that materially shape the feature, each rule change the Build Order plans with its reason, the requirement you suggest adding to `PRD.md` when none covers the feature, and any open question that still blocks delivery planning. Leave obvious mechanics and refactor steps out of the report.
 
 Do not start implementing. Suggest building the feature in a fresh session, so the build starts from the spec and not from this interview. Say that the spec is not committed yet, so that session has to start in this checkout: a new worktree does not contain uncommitted files.
 

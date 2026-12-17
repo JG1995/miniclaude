@@ -131,6 +131,8 @@ Other design skills you have installed help shape the document. `design-system` 
 
 ## Specify a feature
 
+Every new feature gets a spec, and so does a change to what an existing feature does. Bug fixes, refactors and small adjustments do not need one.
+
 Run `/miniclaude:spec <feature>`. It settles what the repository, the wiki, and convention already answer, asks you only about the decisions that have no safe default, then writes the spec to `.wiki/features/`. Build the feature in a fresh session in the same checkout: the spec is not committed yet, so a new worktree would not have it.
 
 The spec ends with a build order: small steps, each naming the acceptance criteria it delivers. Claude works the order out from the code the feature builds on and does not ask you about it. The copied `AGENTS.md` has Claude build one step at a time, with the tests first and a commit after each step. Less capable models need this most: without it they tend to build the whole feature at once, test at the end, and lose track on the way. The order is a guide: when the code shows a better one, Claude updates the spec in the same commit as the code that made the change necessary.
@@ -161,7 +163,7 @@ The copied `AGENTS.md` asks Claude to build the project as if one developer wrot
 
 When a feature does not fit, Claude asks whether it would fit if the code matched `ARCHITECTURE.md`. If so, the code has drifted, and Claude refactors it first, in commits that do not change behaviour. It may do this at any time, also during a build and across many files, because such a refactor applies the architecture and does not change it. If not, the document may be wrong: Claude changes a rule when its stated reason no longer holds, and then for the whole codebase rather than as an exception for one feature. It decides this when it [writes the spec](#specify-a-feature). When it finds during a build that a rule should change, it proposes the change in `.wiki/TODO.md`, under Proposed Architecture Changes, and builds without it, and the next spec takes the proposal into account. The architecture checker tests each rule change in more detail before the pull request, and can still find that the document should change. Claude commits each change to the document together with the code that needed it.
 
-Claude makes these decisions without asking. It stops and asks you only when a feature cannot be built cleanly as specified, or when building it would change existing core functionality or behaviour.
+Claude makes these decisions without asking. It stops and asks you only when a feature cannot be built cleanly as specified, or when building it would change existing core functionality or behaviour in a way that neither the spec nor your request calls for.
 
 The Architecture section in `AGENTS.md` is short on purpose. `AGENTS.md` loads into every session, and current models know what a bolted-on feature looks like, so it holds only what Claude cannot see in the code: where to escalate, how a rule may change, and where decisions are recorded. The detailed tests live in the architecture checker.
 
