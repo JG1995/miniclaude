@@ -206,18 +206,41 @@ Both tools use the same architecture and spec checkers:
 - The architecture checker checks the branch against `.wiki/ARCHITECTURE.md`: where each responsibility went, the document's rules, whether the branch solves each problem the way the codebase already does, and whether it bolts a feature onto unrelated code. For each disagreement it says whether the code or the document should change. Claude weighs each finding, changes that side where the finding holds, and says in the pull request why where it does not.
 - The spec checker checks the branch against the spec it implements: each acceptance criterion, constraint, and listed edge case, and anything the spec rules out. A bug review cannot find a requirement that was never built, because missing code is not in the diff.
 
-Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness and adds the tests the spec checker finds missing. Both run on the session's model at high effort.
+Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness and adds the tests the spec checker finds missing. Both run on the session's model at high effort. Claude then pushes the branch and opens the pull request without asking.
 
 In Claude Code, `/code-review` reuses the last effort level you typed when none is given, so typing `/code-review high` once sets the depth of later reviews.
 
 ## Run the checks in CI
 
-The copied `AGENTS.md` has Claude set up CI as soon as the project has tests. CI runs the whole test suite, the typecheck and the linter, with the commands recorded in `AGENTS.md`, on every pull request and every push to `main`. The plugin ships no workflow file, because the stack is not known when a project starts.
+The copied `AGENTS.md` has Claude set up CI as soon as the project has tests. CI runs the whole test suite, the typecheck and the linter, with the commands recorded in `AGENTS.md`, on every pull request, whatever its base branch, and every push to `main`. The plugin ships no workflow file, because the stack is not known when a project starts.
 
 - The run on a pull request shows the test results without relying on Claude's own report. It starts from a clean checkout, so code that depends on a git-ignored file, such as `.env`, fails there even when it works locally.
 - The run on `main` finds branches that each pass but break `main` together. Claude checks the latest one before it starts a branch and fixes a failure first, so you do not have to watch for failures.
 
-Claude merges a pull request only when you have approved it in the conversation and its CI passes, always by rebasing, so `main` has no merge commits, and deletes the branch in the same command. It bumps the version only from a commit on `main` whose CI passed. These are instructions, so nothing blocks a merge that ignores them. To have GitHub enforce passing CI, require the CI check in a [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). On private repositories that needs a paid GitHub plan.
+Claude merges a pull request only when you have approved it in the conversation and its CI passes, always by rebasing, so `main` has no merge commits, and deletes the branch in the same command. It merges a version bump only after CI has passed on `main` for everything before it. These are instructions, so nothing blocks a merge that ignores them. To have GitHub enforce passing CI, require the CI check in a [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). On private repositories that needs a paid GitHub plan.
+
+## Keep working while a pull request waits
+
+A pull request that waits for your approval does not hold up the next feature. Claude starts the next branch from the branch of the newest waiting pull request and opens its pull request against that branch, so each one shows only its own changes. You still start each feature yourself, and you can approve whenever it suits you, in the session you are working in.
+
+- **Order:** waiting pull requests merge from the oldest up, because each one contains the ones before it. If you approve a later one first, Claude tells you which ones still need your approval and carries on.
+- **After a merge:** merging by rebasing gives commits new hashes, so Claude rebases the waiting branches onto `main` and force-pushes them with `--force-with-lease`, which refuses when GitHub has commits that this clone has not fetched. Their CI runs again. Your approval survives that, but Claude asks again if the pull request later changes what it does, for example because a conflict had to be resolved.
+- **Review comments:** Claude fixes a comment on the branch of the pull request it is about, then rebases the ones above it.
+- **Rejecting one:** the pull requests above it contain its commits. Tell Claude whether to rebuild them without it or to change it first.
+
+The longer the row of waiting pull requests, the more a change to an early one costs, so approve or comment on the oldest first.
+
+Before a merge, Claude points the next pull request at `main`. GitHub documents that it does this itself, but [an open GitHub CLI issue](https://github.com/cli/cli/issues/1168) reports that deleting the branch from the command line closes that pull request instead. `git rebase --update-refs`, which moves all the waiting branches at once, needs Git 2.38 or later.
+
+### Keep working while a pull request waits in an older project
+
+Projects set up with version 0.16.0 or earlier wait for each merge. They also ask you about every mistake in a spec, and do not say that Claude may push a branch and open its pull request. Projects set up with version 0.15.0 or earlier get steps 1 to 3 from [the update that resolves conflicting instructions](#resolve-conflicting-instructions-in-an-older-project): do that one first, then step 4.
+
+1. Copy `template/.wiki/features/README.md` over `.wiki/features/README.md`.
+2. In `AGENTS.md`, or in `CLAUDE.md` if the project keeps its rules there, replace the Core Guidelines and Workflow sections with the ones from `template/AGENTS.md`. Keep the product description and any lines the project added.
+3. In `.wiki/INDEX.md`, replace the Source of truth section with the one from `template/.wiki/INDEX.md`. If the project keeps its rules in `CLAUDE.md`, change the mentions of `AGENTS.md` in it.
+4. If the CI workflow runs only for pull requests into `main`, such as with `branches: [main]` under `pull_request`, remove that limit. Otherwise CI does not run on a pull request that waits on another one.
+5. Commit the changed files on a branch.
 
 ## Release a version
 
@@ -225,7 +248,7 @@ Run `/miniclaude:release`. Before it bumps the version, Claude has the architect
 
 The skill also catches mistakes that keep coming back. Each mistake is fixed in a commit of its own, worded like any bug fix, and at each version bump Claude reads the commits since the previous bump and groups the fixes by the kind of mistake they correct. For a kind of mistake seen three or more times, Claude turns on the linter rule that catches it, or adds the right pattern to the rules in `ARCHITECTURE.md` when the mistake is about how a kind of problem is solved, so the architecture checker enforces it on every pull request. Anything else stays with review, which caught it in the first place. None of this asks you anything or adds lines to `AGENTS.md`.
 
-Changes that come out of this get a pull request of their own, before the one that bumps the version. The release criteria in `PRD.md` apply to version 1.0.0, so `0.x` versions can ship before they are met. The steps live in a skill because few sessions need them, while `AGENTS.md` loads into every one.
+Changes that come out of this get a pull request of their own, before the one that bumps the version. You can approve both at once: Claude merges the version bump last, after CI has passed on `main`. Pull requests that were already waiting go into the release too, and Claude tells you which ones. The release criteria in `PRD.md` apply to version 1.0.0, so `0.x` versions can ship before they are met. The steps live in a skill because few sessions need them, while `AGENTS.md` loads into every one.
 
 ### Use the release skill in an older project
 

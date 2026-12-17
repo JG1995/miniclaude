@@ -9,7 +9,7 @@ A release is also the moment to look at the whole project instead of one branch.
 
 ## Steps
 
-1. Check the latest CI run on `main`. If it failed, fix that first.
+1. Check the latest CI run on `main`. If it failed, fix that first. If pull requests are waiting for approval, and the project's `AGENTS.md` starts new branches from them, the release builds on them too: tell the user which ones it will include.
 
 2. Run miniclaude's architecture check on the whole codebase. Update `.wiki/ARCHITECTURE.md` from its findings, and schedule the refactors they call for in `.wiki/TODO.md` or `.wiki/BACKLOG.md`.
 
@@ -19,8 +19,8 @@ A release is also the moment to look at the whole project instead of one branch.
 
    Leave the rest to review, which caught them in the first place.
 
-4. If steps 2 and 3 changed tracked files, open a pull request for those changes. Continue once the user has approved it and it is merged, so the version bump has a pull request of its own.
+4. If steps 2 and 3 changed tracked files, open a pull request for those changes, so the version bump has one of its own. Continue without waiting for approval when the project's `AGENTS.md` starts new branches from a waiting pull request. Otherwise continue once the user has approved it and it is merged.
 
 5. Choose the version by SemVer, from what changed since the previous one. The first version is `0.1.0`. `1.0.0` is the first release that meets the release criteria in `.wiki/PRD.md`; `0.x` versions do not have to meet them.
 
-6. Bump the version everywhere the project records it, in a pull request of its own, from a commit on `main` whose CI passed.
+6. Bump the version everywhere the project records it, in a pull request of its own. Merge it last: once the user has approved it, every pull request below it is merged, and CI has passed on `main` after those merges.
