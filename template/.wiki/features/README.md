@@ -4,7 +4,7 @@
 
 Feature specs live at `.wiki/features/<FEATURE-NAME>.md`.
 
-Create a feature spec file only when the feature is about to be planned. Copy the Markdown block below into the feature spec file, and link it from the requirements it covers in [PRD.md](../PRD.md).
+Create a feature spec file when the feature is next to be built; [When to write](#when-to-write) says which work needs one. Copy the Markdown block below into the feature spec file, and link it from the functional requirements it covers in [PRD.md](../PRD.md).
 
 ## Template
 
@@ -23,7 +23,7 @@ Create a feature spec file only when the feature is about to be planned. Copy th
 
 **Non-Goals:** [Name behavior deliberately outside this feature. Do not invent exclusions solely to fill the field.]
 
-**Requirements Covered:** [The PRD requirement and use-case IDs this feature delivers, e.g. `FR-001`, `FR-002`, `UC-01`. Write `None — not in PRD.` and flag it as an open question if the feature has no PRD requirement.]
+**Requirements Covered:** [The PRD requirement and use-case IDs this feature delivers, e.g. `FR-001`, `FR-002`, `UC-01`. Write `None — not in PRD.` if the feature has no PRD requirement. That alone is not an open question.]
 
 ## 2. Information Architecture (The "Memory Bank")
 
@@ -115,7 +115,9 @@ Steps the feature needs in order to fit the architecture come first, and deliver
 
 ## When to write
 
-Always. A feature without a spec is undefined behavior. After repository facts, conventional defaults, and consequential developer decisions produce a coherent contract, write the spec to `.wiki/features/<FEATURE-NAME>.md`.
+Before building any new feature, and before changing what an existing feature does. In the second case, revise the feature's spec if it has one. Bug fixes, refactors, and small adjustments that leave the requirements as they are, such as new copy or spacing, need no spec.
+
+After repository facts, conventional defaults, and consequential developer decisions produce a coherent contract, write the spec to `.wiki/features/<FEATURE-NAME>.md`.
 
 ## Validation
 
@@ -128,7 +130,7 @@ Before finalizing, verify:
 - Every open question changes a requirement, scope boundary, invariant, journey, or acceptance criterion and names what its answer unblocks.
 - A section that does not apply says why instead of inventing feature behavior.
 - No section is blank or contains only "TBD" without being flagged as an open question at the top.
-- Every requirement listed under Requirements Covered is verified by at least one acceptance criterion, and the matching PRD rows link back to this feature spec.
+- Every requirement listed under Requirements Covered is verified by at least one acceptance criterion, and the matching rows of the PRD's functional requirements link back to this feature spec. The other PRD tables hold no links.
 - Every acceptance criterion appears in exactly one Build Order step.
 - Every refactor step names the rule, section or existing code it follows, states that behaviour does not change, and names a step that needs it.
 - Every rule-change step gives its reason and names a step that needs it.

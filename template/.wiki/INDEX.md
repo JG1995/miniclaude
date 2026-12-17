@@ -19,7 +19,7 @@ Ideas, planned work, and the backlog are git-ignored planning notes, so their li
 
 1. Explore unformed direction in `IDEAS.md`. Distill accepted product purpose and boundaries into `CONCEPT.md`; move only deferred or committed work to `BACKLOG.md` or `TODO.md`.
 2. Translate the concept into testable requirements in `PRD.md` before planning a release.
-3. Create a feature spec in `features/` (see [the format](features/README.md)) before planning substantial feature delivery, and link it from the requirements it covers in `PRD.md`.
+3. Create a feature spec in `features/` before building a new feature or changing what an existing one does, and link it from the functional requirements it covers in `PRD.md`. The [format](features/README.md) also says which work needs no spec.
 4. When work changes something a document owns, bring that document up to date as part of the work, as the project's `AGENTS.md` describes.
 
 ## Source of truth
