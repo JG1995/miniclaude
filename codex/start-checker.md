@@ -5,8 +5,8 @@ How the `check-*` skills in `codex/skills/` run a check. The check has to come f
 1. Find the repository root with `git rev-parse --show-toplevel`. Run `git status --porcelain` and `git rev-parse HEAD` there, and keep the output.
 
 2. Call `spawn_agent` with:
-   - `fork_turns` set to `"none"`. Always set it: the default copies this conversation into the sub-agent, and the check is then no longer independent.
-   - `reasoning_effort` set to `"high"`.
+   - `fork_turns` set to `"none"`. Always set it: the default copies this conversation into the sub-agent, and the check is then no longer independent. Some models get an older version of this tool, which has `fork_context` instead: set that to `false`.
+   - `reasoning_effort` set to `"high"`. If the call is rejected because the model does not support that, leave it out: the sub-agent then uses the effort of this session.
    - `message` set to exactly this text, with the parts in angle brackets filled in from the skill:
 
      ```text
