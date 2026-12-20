@@ -4,5 +4,6 @@
   "description": "Project starter files, skills, and agents for building products with Claude Code.",
   "author": {
     "name": "Jonas Greve"
-  }
+  },
+  "dependencies": ["brand-identity"]
 }
