@@ -70,6 +70,14 @@ miniclaude relies on the tools below. Claude Code installs brand-identity along 
 
 brand-identity downloads fonts from Google Fonts and GitHub, and its Python packages from PyPI. Its [README](https://github.com/fatihaydost/brand-identity-skill#network-and-privacy) lists everything it contacts.
 
+Updating from miniclaude 0.18.0 or earlier also installs brand-identity, but only in Claude Code 2.1.319 or later. An older version updates miniclaude without it, and `claude plugin list` then reports the dependency as missing. Update Claude Code, or install miniclaude again, which adds what is missing:
+
+```bash
+claude plugin install miniclaude@miniclaude
+```
+
+Claude Code installs no dependencies while non-essential traffic is turned off.
+
 If you installed brand-identity from its own marketplace before, remove that copy, so Claude Code does not have two skills with the same name:
 
 ```bash
