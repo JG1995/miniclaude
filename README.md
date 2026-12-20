@@ -212,12 +212,21 @@ In Claude Code, `/code-review` reuses the last effort level you typed when none 
 
 ## Run the checks in CI
 
-The copied `AGENTS.md` has Claude set up CI as soon as the project has tests. CI runs the whole test suite, the typecheck and the linter, with the commands recorded in `AGENTS.md`, on every pull request, whatever its base branch, and every push to `main`. The plugin ships no workflow file, because the stack is not known when a project starts.
+The copied `AGENTS.md` has Claude set up CI as soon as the project has tests. CI runs the tests, the typecheck and the linter, with the commands recorded in `AGENTS.md`, on every pull request, whatever its base branch, and every push to `main`. The plugin ships no workflow file, because the stack is not known when a project starts.
 
-- The run on a pull request shows the test results without relying on Claude's own report. It starts from a clean checkout, so code that depends on a git-ignored file, such as `.env`, fails there even when it works locally.
-- The run on `main` finds branches that each pass but break `main` together. Claude checks the latest one before it starts a branch and fixes a failure first, so you do not have to watch for failures.
+- The run on a pull request shows the test results without relying on Claude's own report. It starts from a clean checkout, so code that depends on a git-ignored file, such as `.env`, fails there even when it works locally. It runs only the checks that cover the changed files or what those files depend on, such as shared code, dependencies, toolchain settings and the CI configuration. A pull request that changes no Rust files, for example, runs no Rust tests.
+- The run on `main` runs every check. It finds branches that each pass but break `main` together, and failures that a pull request missed by skipping a check it needed. Claude checks the latest one before it starts a branch and fixes a failure first, so you do not have to watch for failures.
+- CI caches dependencies and cancels a run when a newer push to the same branch replaces it. That saves the most after a merge, when Claude pushes every waiting branch again.
 
-Claude merges a pull request only when you have approved it in the conversation and its CI passes, always by rebasing, so `main` has no merge commits, and deletes the branch in the same command. It merges a version bump only after CI has passed on `main` for everything before it. These are instructions, so nothing blocks a merge that ignores them. To have GitHub enforce passing CI, require the CI check in a [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). On private repositories that needs a paid GitHub plan.
+Claude merges a pull request only when you have approved it in the conversation and its CI passes, always by rebasing, so `main` has no merge commits, and deletes the branch in the same command. It merges a version bump only after CI has passed on `main` for everything before it. These are instructions, so nothing blocks a merge that ignores them. To have GitHub enforce passing CI, require the CI check in a [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). On private repositories that needs a paid GitHub plan. A skipped check does not block the merge, because Claude sets up CI to skip it inside a run that starts anyway: GitHub leaves the required checks of a workflow that never starts pending.
+
+### Run fewer checks in CI in an older project
+
+Projects set up with version 0.17.0 or earlier run every check on every pull request. To run only the checks each pull request needs:
+
+1. In `AGENTS.md`, or in `CLAUDE.md` if the project keeps its rules there, replace the line that starts with "Set up CI" with that line and the four below it from `template/AGENTS.md`. If there is no such line, add them to the Workflow section.
+2. If the project already has a CI workflow, ask Claude to change it to follow the new lines, because they do not change a workflow that already exists.
+3. Commit the changed files on a branch.
 
 ## Keep working while a pull request waits
 
