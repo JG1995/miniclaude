@@ -54,6 +54,46 @@ The sections below say "Claude" for whichever of the two tools you use, unless t
 - **Approvals:** Codex's default sandbox blocks network access and writes to `.git/` and `.codex/`. Expect a prompt when it commits, pushes, opens a pull request, or runs `init-project`.
 - **Checkers:** Codex cannot limit a subagent to reading. The checkers are told to change nothing, and the skill that starts them compares the repository before and after.
 
+### Third-party tools
+
+miniclaude relies on the tools below. Claude Code installs brand-identity along with miniclaude, and `init-project` installs gitleaks. You install the rest yourself, and in Codex or another tool, brand-identity too.
+
+| Tool | Needed for | Installed by |
+| --- | --- | --- |
+| [brand-identity](https://github.com/fatihaydost/brand-identity-skill), at commit `3ba008e` | Choosing the identity that `design-system` turns into `.wiki/DESIGN.md`. `design-system` also runs its scripts to measure contrast and render a specimen. | Claude Code, with miniclaude. Elsewhere, [by hand](#install-brand-identity-by-hand). |
+| Python 3.10 or later | brand-identity's scripts | You |
+| [uv](https://docs.astral.sh/uv/), optional | Letting brand-identity's scripts fetch their Python packages into a cached environment of their own. Without it, the skill's `brand.py check` prints the pip commands to run instead. | You |
+| A Chromium-based browser, such as Chrome, Chromium, Edge or Brave | brand-identity's renders and the `design-system` specimen. Without one, `design-system` writes the document without rendering it. | You |
+| [gitleaks](https://github.com/gitleaks/gitleaks) 8.19 or later | The pre-commit hook | `init-project`, as [Start a new project](#start-a-new-project) describes |
+| Git 2.38 or later | Moving the branches of waiting pull requests with `git rebase --update-refs` | You |
+| [GitHub CLI](https://cli.github.com/) (`gh`), signed in | Merging pull requests and pointing the next one at `main` | You |
+
+brand-identity downloads fonts from Google Fonts and GitHub, and its Python packages from PyPI. Its [README](https://github.com/fatihaydost/brand-identity-skill#network-and-privacy) lists everything it contacts.
+
+If you installed brand-identity from its own marketplace before, remove that copy, so Claude Code does not have two skills with the same name:
+
+```bash
+claude plugin uninstall brand-identity@brand-identity-skill
+```
+
+#### Install brand-identity by hand
+
+In Codex, or another tool that reads Agent Skills, clone brand-identity at the pinned commit and link its skill folder into the tool's skills folder. Codex reads `~/.agents/skills/`:
+
+```bash
+git clone https://github.com/fatihaydost/brand-identity-skill ~/brand-identity-skill
+```
+
+```bash
+git -C ~/brand-identity-skill checkout 3ba008e57b9363cf2a9117303237f951a7c1ef00
+```
+
+```bash
+mkdir -p ~/.agents/skills && ln -s ~/brand-identity-skill/skills/brand-identity ~/.agents/skills/brand-identity
+```
+
+The pinned commit is the `sha` of the brand-identity entry in `.claude-plugin/marketplace.json`. When a new miniclaude version changes it, check out the new commit the same way.
+
 ## Start a new project
 
 In an empty Git repository, run `/miniclaude:init-project`. It copies `template/` into the repository without overwriting existing files, then fills the placeholders in `AGENTS.md`.
@@ -123,9 +163,9 @@ Projects set up with version 0.10.0 or earlier ignore the whole wiki. To change 
 
 ## Write the design system
 
-First choose a brand identity with the [brand-identity plugin](https://github.com/fatihaydost/brand-identity-skill). It writes its sets and guidelines kit to `brand-identity/` at the project root.
+First choose a brand identity with the brand-identity skill, one of miniclaude's [third-party tools](#third-party-tools). It writes its sets and guidelines kit to `brand-identity/` at the project root.
 
-Then run `/miniclaude:design-system`. It turns the set you picked into `.wiki/DESIGN.md`: it maps the identity's colours and typefaces onto the template's tokens, decides layout, shapes, and component rules from the product's requirements, and measures the contrast of every colour pairing it specifies. Before it reports, it reviews its own draft for choices that would suit any product and replaces them with ones that have a source in this identity or this product. It then renders a small specimen from the finished document, looks at the result, and corrects the document. Rendering uses the brand-identity plugin's script and needs a Chromium-based browser. It asks you a question only when it cannot tell which set you chose or what the product needs, such as the target platform.
+Then run `/miniclaude:design-system`. It turns the set you picked into `.wiki/DESIGN.md`: it maps the identity's colours and typefaces onto the template's tokens, decides layout, shapes, and component rules from the product's requirements, and measures the contrast of every colour pairing it specifies. Before it reports, it reviews its own draft for choices that would suit any product and replaces them with ones that have a source in this identity or this product. It then renders a small specimen from the finished document, looks at the result, and corrects the document. Rendering uses brand-identity's script and needs a Chromium-based browser. It asks you a question only when it cannot tell which set you chose or what the product needs, such as the target platform.
 
 Other design skills you have installed help shape the document. `design-system` loads the ones that advise on visual or interface design, but a choice that comes from one still needs a source in this identity or this product, and the identity you picked wins. Once `.wiki/DESIGN.md` is filled in, it guides the product: the copied `AGENTS.md` has Claude follow it when creating UI. Design and creative skills then decide only what the document leaves open, and Claude adds those decisions to it. Some skills keep a design file of their own, such as a `MASTER.md`; Claude does not let one become a second source.
 

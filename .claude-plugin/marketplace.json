@@ -8,6 +8,15 @@
       "name": "miniclaude",
       "source": "./",
       "description": "Project starter files, skills, and agents for building products with Claude Code or Codex."
+    },
+    {
+      "name": "brand-identity",
+      "source": {
+        "source": "github",
+        "repo": "fatihaydost/brand-identity-skill",
+        "sha": "3ba008e57b9363cf2a9117303237f951a7c1ef00"
+      },
+      "description": "Fatih Aydost's brand-identity plugin, at the commit miniclaude pins. Claude Code installs it with miniclaude."
     }
   ]
 }
