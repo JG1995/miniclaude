@@ -8,5 +8,6 @@ description: Have a separate agent check a branch, or the whole codebase, agains
 Read `../../start-checker.md`, relative to this file, and follow it with:
 
 - **Checklist:** `../../../agents/architecture-checker.md`, relative to this file.
-- **Tools:** `read,grep,find,ls,bash`
+- **Role:** `checker`
+- **Title:** `Architecture check`
 - **Task:** `Mode: branch, with base branch <base>.` or, before a version bump, `Mode: whole codebase.`
