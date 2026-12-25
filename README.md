@@ -1,20 +1,22 @@
 # miniclaude
 
-A plugin for Claude Code and Codex, with project starter files plus skills and agents for building products with either.
+A plugin for Claude Code, Codex and Pi, with project starter files plus skills and agents for building products with any of them.
 
 ## Layout
 
-Both tools install the same repository. What only one of them needs is kept apart:
+All three tools install the same repository. What only some of them need is kept apart:
 
 | Path | Holds | Used by |
 | --- | --- | --- |
-| `skills/` | One folder per skill, each with a `SKILL.md` | Both |
-| `agents/` | One file per checker | Claude Code as subagents; Codex as the checklists its checks follow |
-| `codex/` | The skills that start the checkers in Codex, and a bug review checklist | Codex |
-| `template/` | Starter files that `init-project` copies into a project | Both |
-| `.claude-plugin/`, `.codex-plugin/` | The plugin manifest for each tool | One each |
-| `.claude-plugin/marketplace.json` | Lets you install the plugin straight from this repository | Both |
-| `AGENTS.md`, `CLAUDE.md`, `.claude/` | Rules and settings for working on miniclaude itself; not part of the plugin | Both |
+| `skills/` | One folder per skill, each with a `SKILL.md` | All |
+| `agents/` | One file per checker | Claude Code as subagents; Codex and Pi as the checklists their checks follow |
+| `checklists/` | The bug review checklist, for the tools without a `/code-review` | Codex and Pi |
+| `codex/` | The skills that start the checkers in Codex | Codex |
+| `pi/` | The skills that start the checkers in Pi, and the extension that blocks `.env` files | Pi |
+| `template/` | Starter files that `init-project` copies into a project | All |
+| `.claude-plugin/`, `.codex-plugin/`, `package.json` | The manifest for each tool; `package.json` is Pi's | One each |
+| `.claude-plugin/marketplace.json` | Lets you install the plugin straight from this repository | Claude Code and Codex |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/` | Rules and settings for working on miniclaude itself; not part of the plugin | All |
 
 The rules for changing these files are in `AGENTS.md`. The instructions in `template/` are meant for other projects, so `.claude/settings.json` keeps Claude Code from loading them while you work on this one.
 
@@ -22,6 +24,10 @@ The rules for changing these files are in `AGENTS.md`. The instructions in `temp
 
 ```bash
 claude --plugin-dir /path/to/miniclaude
+```
+
+```bash
+pi -e /path/to/miniclaude
 ```
 
 Codex has no such option: install it from your local checkout as below.
@@ -42,11 +48,21 @@ codex plugin marketplace add JG1995/miniclaude
 codex plugin add miniclaude@miniclaude
 ```
 
-Either command also takes the path of a local checkout instead of `JG1995/miniclaude`.
+In Pi, where brand-identity is a package of its own:
 
-This README writes skills the way Claude Code starts them, such as `/miniclaude:spec`. In Codex, type `$miniclaude:spec` instead.
+```bash
+pi install git:github.com/JG1995/miniclaude
+```
 
-The sections below say "Claude" for whichever of the two tools you use, unless they name a difference.
+```bash
+pi install git:github.com/fatihaydost/brand-identity-skill@3ba008e57b9363cf2a9117303237f951a7c1ef00
+```
+
+The miniclaude command for each tool also takes the path of a local checkout, in place of `JG1995/miniclaude` or, in Pi, of everything after `pi install`.
+
+This README writes skills the way Claude Code starts them, such as `/miniclaude:spec`. In Codex, type `$miniclaude:spec` instead, and in Pi `/skill:spec`.
+
+The sections below say "Claude" for whichever of the three tools you use, unless they name a difference.
 
 ### What differs in Codex
 
@@ -54,13 +70,21 @@ The sections below say "Claude" for whichever of the two tools you use, unless t
 - **Approvals:** Codex's default sandbox blocks network access and writes to `.git/` and `.codex/`. Expect a prompt when it commits, pushes, opens a pull request, or runs `init-project`.
 - **Checkers:** Codex cannot limit a subagent to reading. The checkers are told to change nothing, and the skill that starts them compares the repository before and after.
 
+### What differs in Pi
+
+- **Approvals:** Pi does not ask before it runs a command. It commits, pushes, opens and merges pull requests, and installs gitleaks without a prompt, so only the instructions in `AGENTS.md` hold back a merge you have not approved.
+- **`.env` files:** miniclaude blocks them with an extension instead of a project file. It works in every project that has a `.wiki/INDEX.md`. It covers Pi's file tools, other tools that take a `path`, and common shell commands such as `cat .env`. A script, or a command it does not know, can still read the file, because Pi has no sandbox. To rule that out, keep the file outside the project folder and [run Pi in a container](https://pi.dev/docs/latest/containerization) that does not have it.
+- **Checkers:** each one runs in a second Pi process, on the model of your session. The spec checker gets only tools that read. The other two also get a shell, are told to change nothing, and the skill that starts them compares the repository before and after.
+- **Skill names:** Pi does not put the package name in front of a skill. When two packages have a skill with the same name, Pi loads the first one and warns about the other.
+- **Updates:** `pi update --extensions` moves miniclaude to the newest commit on `main`, also between versions.
+
 ### Third-party tools
 
-miniclaude relies on the tools below. Claude Code installs brand-identity along with miniclaude, and `init-project` installs gitleaks. You install the rest yourself, and in Codex or another tool, brand-identity too.
+miniclaude relies on the tools below. Claude Code installs brand-identity along with miniclaude, and `init-project` installs gitleaks. You install the rest yourself, and outside Claude Code, brand-identity too.
 
 | Tool | Needed for | Installed by |
 | --- | --- | --- |
-| [brand-identity](https://github.com/fatihaydost/brand-identity-skill), at commit `3ba008e` | Choosing the identity that `design-system` turns into `.wiki/DESIGN.md`. `design-system` also runs its scripts to measure contrast and render a specimen. | Claude Code, with miniclaude. Elsewhere, [by hand](#install-brand-identity-by-hand). |
+| [brand-identity](https://github.com/fatihaydost/brand-identity-skill), at commit `3ba008e` | Choosing the identity that `design-system` turns into `.wiki/DESIGN.md`. `design-system` also runs its scripts to measure contrast and render a specimen. | Claude Code, with miniclaude. In Pi, you, with the [second command](#install). Elsewhere, [by hand](#install-brand-identity-by-hand). |
 | Python 3.10 or later | brand-identity's scripts | You |
 | [uv](https://docs.astral.sh/uv/), optional | Letting brand-identity's scripts fetch their Python packages into a cached environment of their own. Without it, the skill's `brand.py check` prints the pip commands to run instead. | You |
 | A Chromium-based browser, such as Chrome, Chromium, Edge or Brave | brand-identity's renders and the `design-system` specimen. Without one, `design-system` writes the document without rendering it. | You |
@@ -100,22 +124,22 @@ git -C ~/brand-identity-skill checkout 3ba008e57b9363cf2a9117303237f951a7c1ef00
 mkdir -p ~/.agents/skills && ln -s ~/brand-identity-skill/skills/brand-identity ~/.agents/skills/brand-identity
 ```
 
-The pinned commit is the `sha` of the brand-identity entry in `.claude-plugin/marketplace.json`. When a new miniclaude version changes it, check out the new commit the same way.
+The pinned commit is the `sha` of the brand-identity entry in `.claude-plugin/marketplace.json`. When a new miniclaude version changes it, check out the new commit the same way. In Pi, run the [install command](#install) again with the new commit.
 
 ## Start a new project
 
 In an empty Git repository, run `/miniclaude:init-project`. It copies `template/` into the repository without overwriting existing files, then fills the placeholders in `AGENTS.md`.
 
-`AGENTS.md` holds the project's rules, and both tools read it. Claude Code reads it through `CLAUDE.md`, which imports it and adds how Claude runs the checks before a pull request. Put a new rule in `AGENTS.md` unless only Claude Code needs it.
+`AGENTS.md` holds the project's rules, and all three tools read it. Claude Code reads it through `CLAUDE.md`, which imports it and adds how Claude runs the checks before a pull request. Put a new rule in `AGENTS.md` unless only Claude Code needs it.
 
 The copied `.claude/settings.json` does two things:
 
 - It stops Claude from reading or writing `.env` files at any depth. `.env.example` stays readable.
 - It turns off Claude attribution in commits and pull requests.
 
-The copied `.codex/config.toml` blocks the same `.env` files in Codex. It uses Codex's permission profiles, which are in beta. Codex's documentation says that a `sandbox_mode` setting or a `--sandbox` option turns them off, so check the block with a test file if you use either. `AGENTS.md` asks both tools to leave AI attribution out.
+The copied `.codex/config.toml` blocks the same `.env` files in Codex. It uses Codex's permission profiles, which are in beta. Codex's documentation says that a `sandbox_mode` setting or a `--sandbox` option turns them off, so check the block with a test file if you use either. Pi needs no copied file, because [miniclaude's extension](#what-differs-in-pi) blocks them there. `AGENTS.md` asks all three tools to leave AI attribution out.
 
-The copied `.gitignore` keeps `.env` files other than `.env.example`, `.claude/`, `.codex/`, the `brand-identity/` work folder and the wiki's [planning notes](#keep-the-wiki-in-git) out of the project's history. In this repository its patterns are commented out with a `#~ ` prefix, so the template's own files stay tracked; `init-project` removes the prefixes when it copies the file.
+The copied `.gitignore` keeps `.env` files other than `.env.example`, `.claude/`, `.codex/`, `.pi/`, the `brand-identity/` work folder and the wiki's [planning notes](#keep-the-wiki-in-git) out of the project's history. In this repository its patterns are commented out with a `#~ ` prefix, so the template's own files stay tracked; `init-project` removes the prefixes when it copies the file.
 
 The copied `.gitattributes` stores text files with LF line endings, so an editor that writes Windows line endings cannot turn a whole file into a diff.
 
@@ -135,13 +159,13 @@ The hook ships with the skill, in `skills/init-project/scripts/pre-commit`, and 
 
 The script handles Linux and macOS on x64 and arm64. Elsewhere, such as Windows outside WSL, it stops and points you to the [install instructions](https://github.com/gitleaks/gitleaks#installing). It never uses apt or other distribution packages, because they can lag behind and ship a gitleaks older than 8.19.
 
-### Use Codex on an older project
+### Use Codex or Pi on an older project
 
-Projects set up with version 0.11.0 or earlier keep their rules in `CLAUDE.md`, which Codex does not read. A project you only use with Claude Code can stay as it is. `init-project` leaves the rules of such a project alone: it adds the other missing files, but not `AGENTS.md`. To change one:
+Projects set up with version 0.11.0 or earlier keep their rules in `CLAUDE.md`. Codex does not read that file. Pi does, but the file names checks that only Claude Code has. A project you only use with Claude Code can stay as it is. `init-project` leaves the rules of such a project alone: it adds the other missing files, but not `AGENTS.md`. To change one:
 
 1. Rename `CLAUDE.md` to `AGENTS.md`, and copy `template/CLAUDE.md` in its place.
 2. In `AGENTS.md`, replace the two passages that name `/code-review` and the checker agents, before a pull request and before a version bump, with the ones from `template/AGENTS.md`. Add its rule on AI attribution.
-3. Copy `template/.codex/config.toml` to `.codex/config.toml`, and add `.codex/` to `.gitignore`.
+3. Copy `template/.codex/config.toml` to `.codex/config.toml`, and add `.codex/` and `.pi/` to `.gitignore`.
 4. In `.wiki/ARCHITECTURE.md`, change the mention of `CLAUDE.md` to `AGENTS.md`.
 5. Commit `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.wiki/ARCHITECTURE.md` on a branch.
 
@@ -243,18 +267,18 @@ The Architecture section in `AGENTS.md` is short on purpose. `AGENTS.md` loads i
 
 The copied `AGENTS.md` asks for up to three checks of the branch before a pull request. A separate agent does each one:
 
-| Check | Claude Code | Codex |
+| Check | Claude Code | Codex and Pi |
 | --- | --- | --- |
 | Bugs in the changes | `/code-review <base>...<branch>` | `check-bugs` skill |
 | Architecture | `miniclaude:architecture-checker` agent | `check-architecture` skill |
 | Spec, when there is one | `miniclaude:spec-checker` agent | `check-spec` skill |
 
-Both tools use the same architecture and spec checkers:
+All three tools use the same architecture and spec checkers:
 
 - The architecture checker checks the branch against `.wiki/ARCHITECTURE.md`: where each responsibility went, the document's rules, whether the branch solves each problem the way the codebase already does, and whether it bolts a feature onto unrelated code. For each disagreement it says whether the code or the document should change. Claude weighs each finding, changes that side where the finding holds, and says in the pull request why where it does not.
 - The spec checker checks the branch against the spec it implements: each acceptance criterion, constraint, and listed edge case, and anything the spec rules out. A bug review cannot find a requirement that was never built, because missing code is not in the diff.
 
-Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness and adds the tests the spec checker finds missing. Both run on the session's model at high effort. Claude then pushes the branch and opens the pull request without asking.
+Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code and Pi, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness and adds the tests the spec checker finds missing. Both run on the session's model at high effort. Claude then pushes the branch and opens the pull request without asking.
 
 In Claude Code, `/code-review` reuses the last effort level you typed when none is given, so typing `/code-review high` once sets the depth of later reviews.
 

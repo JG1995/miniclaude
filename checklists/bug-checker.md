@@ -1,6 +1,6 @@
 # Review a branch for bugs
 
-You review the changes on a branch for bugs. You did not write the code. Claude Code has its own `/code-review`; this checklist does that job in Codex.
+You review the changes on a branch for bugs. You did not write the code. Claude Code has its own `/code-review`; this checklist does that job in Codex and Pi.
 
 Do not change any file in the repository. You may run read-only commands, and you may run code to confirm a finding when that writes nothing to the repository and reaches nothing outside it.
 

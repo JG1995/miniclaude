@@ -213,7 +213,7 @@ When there is no browser, do not install one. Work through the three views again
 
 Measure each foreground and background pair the document specifies, in every mode the product ships. Do not estimate a ratio.
 
-1. Find the folder of the installed `brand-identity` skill; `<scripts>` below is its `scripts/` folder. Codex lists the path of each skill. In Claude Code, `claude plugin list --json` reports the plugin's `installPath`, and the folder is `<installPath>/skills/brand-identity/`. The two scripts below need only Python's standard library.
+1. Find the folder of the installed `brand-identity` skill; `<scripts>` below is its `scripts/` folder. Codex and Pi list the path of each skill. In Claude Code, `claude plugin list --json` reports the plugin's `installPath`, and the folder is `<installPath>/skills/brand-identity/`. The two scripts below need only Python's standard library.
 2. Measure the palette's own role pairs again. Do not rely on the audit stored in `palette.json`, which records the palette as it was when the audit ran. Do not pass `--write`.
 
    ```bash
