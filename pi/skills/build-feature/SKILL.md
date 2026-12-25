@@ -9,7 +9,7 @@ You coordinate the build. A worker writes the code of one Build Order step, a re
 
 This conversation has to last for the whole feature, so keep code out of it. Read the spec, the reports, `git log` and `git diff --stat`. Leave diffs, source files and test output to the workers and reviewers, and open one only to settle a disagreement between them.
 
-The instructions for the worker are in `../../worker.md` and those for the reviewer in `../../step-reviewer.md`, relative to this file. The messages below name them as `<worker.md>` and `<step-reviewer.md>`: fill in their absolute paths. You do not need to read them.
+You start the agents with `../../scripts/agent.sh`. The instructions for the worker are in `../../worker.md` and those for the reviewer in `../../step-reviewer.md`. All three are relative to this file, and the commands below name them as `<agent.sh>`, `<worker.md>` and `<step-reviewer.md>`: fill in their absolute paths. You do not need to read them.
 
 ## Before the first step
 
@@ -21,17 +21,15 @@ The instructions for the worker are in `../../worker.md` and those for the revie
 
 Do the steps in order, one at a time. They build on each other and share one checkout.
 
-1. Note the current commit with `git rev-parse --short HEAD`. It is `<base>` below. The session of this step is `<feature>-<step number>-<base>`, with only letters, numbers and hyphens in it.
+1. Note the current commit with `git rev-parse --short HEAD`. It is `<base>` below.
 
 2. Start the worker from the repository root. See [Start an agent](#start-an-agent).
 
    ```bash
-   MINICLAUDE_AGENT=1 pi -p --session-id <session> --model <worker model> <<'MESSAGE'
+   sh <agent.sh> start worker "Worker: step <number>" <<'MESSAGE'
    Read <worker.md> and follow it in <repository root>. Spec: <path of the spec>. Build Order step: <number>.
    MESSAGE
    ```
-
-   `<worker model>` is the one your instructions name for workers. When they name none, use `"$PI_PROVIDER/$PI_MODEL:$PI_REASONING_LEVEL"`, which is the model of this session.
 
    Add to the message only what an earlier step reported for later ones and the spec does not say. Do not explain the step in your own words: the spec is the instruction.
 
@@ -43,27 +41,29 @@ Do the steps in order, one at a time. They build on each other and share one che
 4. Start the reviewer.
 
    ```bash
-   MINICLAUDE_AGENT=1 pi -p --session-id <session>-review --no-skills --no-mcp --model <reviewer model> --tools read,grep,find,ls,bash <<'MESSAGE'
+   sh <agent.sh> start reviewer "Reviewer: step <number>" <<'MESSAGE'
    Read <step-reviewer.md> and do the review it describes in <repository root>. Spec: <path of the spec>. Build Order step: <number>. Base commit: <base>.
    MESSAGE
    ```
 
-   `<reviewer model>` is the one your instructions name for reviewers. When they name none, use `"$PI_PROVIDER/$PI_MODEL:high"`.
-
    Do not pass on the worker's report or your own view of the work.
 
-5. When the review starts with `Pass.`, go on to the next step. Otherwise weigh the findings first, because you know the product and the whole spec. Drop those about inputs the product will not get, and those whose fix costs more than the problem. When none are left, go on to the next step. Send the others to the same worker, word for word, by running its command again with this message:
+5. When the review starts with `Pass.`, go on to the next step. Otherwise weigh the findings first, because you know the product and the whole spec. Drop those about inputs the product will not get, and those whose fix costs more than the problem. When none are left, go on to the next step. Send the others to the same worker, word for word:
 
-   ```text
+   ```bash
+   sh <agent.sh> send worker <worker's ID> <<'MESSAGE'
    A reviewer checked your step. Follow "When you get findings" in your brief.
    <findings>
+   MESSAGE
    ```
 
-   Then run the reviewer's command again with this message:
+   Then send the answer to the same reviewer:
 
-   ```text
+   ```bash
+   sh <agent.sh> send reviewer <reviewer's ID> <<'MESSAGE'
    The worker answered your findings. Follow "When you review again" in your brief.
    <the worker's answer to each finding>
+   MESSAGE
    ```
 
 6. After two rounds of corrections, stop sending findings back. Open the code the remaining findings are about and decide: drop a finding that is wrong, fix a right one yourself, or correct the Build Order when the step itself is the problem.
@@ -83,8 +83,10 @@ List in the pull request the corrections to the spec that the workers reported.
 
 ## Start an agent
 
-- Use the `bash` tool with its `timeout` set to `3600` seconds. An agent prints nothing until it is done.
-- The same `--session-id` continues the same agent, which still knows its work. The warning that no session has that ID is expected the first time.
-- When a command fails or times out, look at `git status --porcelain` and `git log --oneline <base>..HEAD`, then run it once more with a message that asks the agent to continue. When it fails again, stop and tell the user.
+- Run each command from the repository root, with the `bash` tool and its `timeout` set to `3600` seconds. It prints nothing until the agent is done.
+- It then prints the agent's report and `Agent: <ID>`. Keep the ID, because you need it to send the agent anything.
+- In Paseo, the agents show up as subagents of this session, and the user can write to them directly. When a report says that the user did, treat what they asked for as part of the feature.
+- When the output says to wait again, do what it says and run `sh <agent.sh> wait <ID>`. The agent has not failed.
+- When a command fails in any other way, look at `git status --porcelain` and `git log --oneline <base>..HEAD`, then send the agent a message that asks it to continue. When that fails too, or there is no ID, stop and tell the user.
 - When Pi does not know a model or has no access to it, stop and tell the user. Do not pick another model.
 - After a review, check that `git status --porcelain` and `git rev-parse HEAD` have not changed. If they have, the reviewer changed something: tell the user what, and do not undo it.

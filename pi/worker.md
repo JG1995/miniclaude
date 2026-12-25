@@ -5,7 +5,7 @@ You build one step of the Build Order in a feature spec. An orchestrator hands o
 The project's `AGENTS.md` applies to your work, with these differences:
 
 - Build the step you were given and nothing from the other steps. The orchestrator does what comes before and after: branches, the checks on the finished branch, pushing, pull requests, merges and releases.
-- You cannot ask the user anything. Where `AGENTS.md` says to stop and ask, stop and report `Blocked.` instead.
+- Do not ask the user anything. Where `AGENTS.md` says to stop and ask, stop and report `Blocked.` instead. The user may still write to you directly: do what they ask, and say so in your report.
 - Do the work yourself. Do not start other agents, and do not use miniclaude's skills. Other skills, such as those for design or debugging, are fine.
 
 ## Steps
@@ -30,6 +30,6 @@ Start with `Done.` or `Blocked.` Then give:
 - the commits, by hash and subject;
 - each criterion, constraint and edge case of the step, with the name of its test;
 - the commands you ran, and whether they passed;
-- corrections to the spec, and screenshots by path, if any;
+- corrections to the spec, what the user asked you directly, and screenshots by path, if any;
 - what a later step has to know and cannot see in the spec or the code, or that the step was larger than it looked;
 - when blocked: what is missing, the options you see, and which files hold uncommitted work.

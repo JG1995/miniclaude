@@ -8,5 +8,6 @@ description: Have a separate agent review a branch for bugs. Use before opening 
 Read `../../start-checker.md`, relative to this file, and follow it with:
 
 - **Checklist:** `../../../checklists/bug-checker.md`, relative to this file.
-- **Tools:** `read,grep,find,ls,bash`
+- **Role:** `checker`
+- **Title:** `Bug check`
 - **Task:** `Base branch: <base>.`
