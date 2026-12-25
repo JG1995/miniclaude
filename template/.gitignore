@@ -20,3 +20,6 @@
 
 # Codex project folder (settings): kept local, not tracked
 #~ .codex/
+
+# Pi project folder (settings): kept local, not tracked
+#~ .pi/
