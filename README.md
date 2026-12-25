@@ -12,7 +12,7 @@ All three tools install the same repository. What only some of them need is kept
 | `agents/` | One file per checker | Claude Code as subagents; Codex and Pi as the checklists their checks follow |
 | `checklists/` | The bug review checklist, for the tools without a `/code-review` | Codex and Pi |
 | `codex/` | The skills that start the checkers in Codex | Codex |
-| `pi/` | The skills that start the checkers in Pi, and the extension that blocks `.env` files | Pi |
+| `pi/` | The skills that start the checkers and [build with workers](#build-with-workers-in-pi) in Pi, the instructions for those workers, and the extensions that block `.env` files and set the main session's role | Pi |
 | `template/` | Starter files that `init-project` copies into a project | All |
 | `.claude-plugin/`, `.codex-plugin/`, `package.json` | The manifest for each tool; `package.json` is Pi's | One each |
 | `.claude-plugin/marketplace.json` | Lets you install the plugin straight from this repository | Claude Code and Codex |
@@ -73,8 +73,9 @@ The sections below say "Claude" for whichever of the three tools you use, unless
 ### What differs in Pi
 
 - **Approvals:** Pi does not ask before it runs a command. It commits, pushes, opens and merges pull requests, and installs gitleaks without a prompt, so only the instructions in `AGENTS.md` hold back a merge you have not approved.
-- **`.env` files:** miniclaude blocks them with an extension instead of a project file. It works in every project that has a `.wiki/INDEX.md`. It covers Pi's file tools, other tools that take a `path`, and common shell commands such as `cat .env`. A script, or a command it does not know, can still read the file, because Pi has no sandbox. To rule that out, keep the file outside the project folder and [run Pi in a container](https://pi.dev/docs/latest/containerization) that does not have it.
+- **`.env` files:** miniclaude blocks them with an extension instead of a project file. Both of its extensions work in every project that has a `.wiki/INDEX.md`. The block covers Pi's file tools, other tools that take a `path`, and common shell commands such as `cat .env`. A script, or a command it does not know, can still read the file, because Pi has no sandbox. To rule that out, keep the file outside the project folder and [run Pi in a container](https://pi.dev/docs/latest/containerization) that does not have it.
 - **Checkers:** each one runs in a second Pi process, on the model of your session. The spec checker gets only tools that read. The other two also get a shell, are told to change nothing, and the skill that starts them compares the repository before and after.
+- **Building:** larger features are [built by workers](#build-with-workers-in-pi) instead of in your session.
 - **Skill names:** Pi does not put the package name in front of a skill. When two packages have a skill with the same name, Pi loads the first one and warns about the other.
 - **Updates:** `pi update --extensions` moves miniclaude to the newest commit on `main`, also between versions.
 
@@ -210,6 +211,33 @@ Run `/miniclaude:spec <feature>`. It settles what the repository, the wiki, and 
 The spec ends with a build order: small steps, each naming the acceptance criteria it delivers and the constraints and edge cases it handles, so those get tests along the way. Claude works the order out from the code the feature builds on and does not ask you about it. The copied `AGENTS.md` has Claude build one step at a time, with the tests first and a commit after each step. Less capable models need this most: without it they tend to build the whole feature at once, test at the end, and lose track on the way. The order is a guide: when the code shows a better one, Claude updates the spec in the same commit as the code that made the change necessary.
 
 The spec also plans what the feature needs in order to fit the architecture, as the first steps of the build order: refactors that bring drifted code back in line with `.wiki/ARCHITECTURE.md`, changes to a rule that no longer holds, and rules that are missing. In a new project, the first spec also plans the first architecture and the toolchain that enforces it. Claude decides these while it writes the spec, because it then has the whole feature in view and no code is written yet. That also lets you write specs with a stronger model and build with a cheaper one, which follows written steps well but is more often confidently wrong about whether a rule should change. Claude lists the planned architecture changes when it reports the spec, so you can object before the build.
+
+### Build with workers in Pi
+
+In Claude Code and Codex, one session builds the whole feature. In Pi, your session coordinates instead when the spec has three or more build steps. For each step, the `build-feature` skill does this:
+
+1. A worker, in a Pi process of its own, builds the step with the tests first and commits it.
+2. A reviewer, in another process, checks the commits against that step of the spec, runs the tests, typecheck and linter, and looks for bugs. It does not see the worker's report.
+3. Findings go back to the same worker, and the same reviewer looks at the fixes. After two rounds, your session settles what is left.
+
+Your session reads the spec and short reports, not the code, so it lasts for a long feature. After the last step it runs the [checks before the pull request](#review-before-a-pull-request) as usual, because the step reviews never see the branch as a whole.
+
+Workers run one at a time, in your checkout. Pi shows nothing from a worker or reviewer until it is done, but it saves their sessions, so you can open one afterwards with `/resume`. Each of them reads the spec and the code again, and every step waits for its review, so a build can take longer and use more of your usage limit than a single session. For smaller features and all other work, your session writes the code itself. To have it do that for a larger feature too, say so.
+
+Workers and reviewers use the model of your session. To give either of them another one, add it to `~/.pi/agent/settings.json`, or to `.pi/settings.json` for one project:
+
+```json
+{
+  "miniclaude": {
+    "workerModel": "openai-codex/gpt-6-luna:high",
+    "reviewerModel": "openai-codex/gpt-6-sol:high"
+  }
+}
+```
+
+You can set one and leave out the other. Each value is the provider and model as `pi --list-models` shows them, with an optional thinking level after the colon. Without a level, Pi uses its default one. A worker on a cheaper model needs a reviewer on a stronger one. The checks before the pull request always use your session's model. When Pi cannot use a model, the build stops and tells you, instead of picking another one.
+
+To turn this off, disable the `build-feature` skill with `pi config`.
 
 ### Add the build order to an older project
 
