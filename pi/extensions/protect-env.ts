@@ -1,13 +1,12 @@
 // Keeps Pi from reading or writing .env files; .env.example stays readable.
 //
-// template/.claude/settings.json and template/.codex/config.toml do this per
-// project. A Pi package is active everywhere, so this looks for the project's
-// .wiki/INDEX.md instead. Pi has no sandbox: this stops the agent from opening
-// the file by accident, not a script or command that goes around it.
+// template/.claude/settings.json and template/.codex/config.toml do this for the
+// other tools. Pi has no sandbox: this stops the agent from opening the file by
+// accident, not a script or command that goes around it.
 
-import { existsSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { isMiniclaudeProject } from "./project.ts";
 
 const REASON =
 	"miniclaude keeps .env files private in this project. Use .env.example, or ask the user to do this step.";
@@ -20,13 +19,6 @@ const FILE_COMMANDS = new Set(
 );
 // Their first argument is a pattern or a script, not a file.
 const PATTERN_COMMANDS = new Set("grep egrep fgrep rg sed awk".split(" "));
-
-function isMiniclaudeProject(cwd: string): boolean {
-	for (let dir = resolve(cwd); ; dir = dirname(dir)) {
-		if (existsSync(join(dir, ".wiki", "INDEX.md"))) return true;
-		if (dir === dirname(dir)) return false;
-	}
-}
 
 // Also matches shell patterns that reach the file, such as `.env*`.
 function isEnvFile(path: string): boolean {

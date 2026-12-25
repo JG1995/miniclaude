@@ -9,7 +9,7 @@
     "@earendil-works/pi-coding-agent": "*"
   },
   "pi": {
-    "extensions": ["./pi/extensions/protect-env.ts"],
+    "extensions": ["./pi/extensions/orchestrate.ts", "./pi/extensions/protect-env.ts"],
     "skills": ["./skills", "./pi/skills"]
   }
 }
