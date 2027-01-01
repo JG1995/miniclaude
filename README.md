@@ -9,10 +9,12 @@ All three tools install the same repository. What only some of them need is kept
 | Path | Holds | Used by |
 | --- | --- | --- |
 | `skills/` | One folder per skill, each with a `SKILL.md` | All |
-| `agents/` | One file per checker | Claude Code as subagents; Codex and Pi as the checklists their checks follow |
+| `agents/` | Instructions for implementers, researchers, reviewers and checkers | Claude Code loads them as subagents. Codex and Pi use their bodies as instructions. |
+| `orchestration/` | How the main session plans, delegates, reviews and integrates work | All |
 | `checklists/` | The bug review checklist, for the tools without a `/code-review` | Codex and Pi |
-| `codex/` | The skills that start the checkers in Codex | Codex |
-| `pi/` | The skills that start the checkers and [build with workers](#build-with-workers-in-pi) in Pi, the instructions for those workers, the script that starts them, and the extensions that block `.env` files, limit an agent's tools and set the main session's role | Pi |
+| `claude/` | The skill that coordinates a build with Claude Code subagents | Claude Code |
+| `codex/` | The skills that coordinate builds and start the checkers in Codex | Codex |
+| `pi/` | Build and checker skills, the agent launcher and extensions for project instructions, tool limits and `.env` protection | Pi |
 | `template/` | Starter files that `init-project` copies into a project | All |
 | `.claude-plugin/`, `.codex-plugin/`, `package.json` | The manifest for each tool; `package.json` is Pi's | One each |
 | `.claude-plugin/marketplace.json` | Lets you install the plugin straight from this repository | Claude Code and Codex |
@@ -75,7 +77,6 @@ The sections below say "Claude" for whichever of the three tools you use, unless
 - **Approvals:** Pi does not ask before it runs a command. It commits, pushes, opens and merges pull requests, and installs gitleaks without a prompt, so only the instructions in `AGENTS.md` hold back a merge you have not approved.
 - **`.env` files:** miniclaude blocks them with an extension instead of a project file. The block works in every project that has a `.wiki/INDEX.md`. It covers Pi's file tools, other tools that take a `path`, and common shell commands such as `cat .env`. A script, or a command it does not know, can still read the file, because Pi has no sandbox. To rule that out, keep the file outside the project folder and [run Pi in a container](https://pi.dev/docs/latest/containerization) that does not have it.
 - **Checkers:** each one runs as a separate agent on the model of your session: [in Paseo](#see-the-agents-in-paseo) as a subagent, elsewhere in a second Pi process. The spec checker gets only tools that read. The other two also get a shell, are told to change nothing, and the skill that starts them compares the repository before and after.
-- **Building:** larger features are [built by workers](#build-with-workers-in-pi) instead of in your session.
 - **Skill names:** Pi does not put the package name in front of a skill. When two packages have a skill with the same name, Pi loads the first one and warns about the other.
 - **Updates:** `pi update --extensions` moves miniclaude to the newest commit on `main`, also between versions.
 
@@ -208,7 +209,14 @@ Every new feature gets a spec, and so does a change to what an existing feature 
 
 Run `/miniclaude:spec <feature>`. It settles what the repository, the wiki, and convention already answer, asks you only about the decisions that have no safe default, then writes the spec to `.wiki/features/`. Its report lists what only you can supply, such as accounts and API keys, so the build does not stop for them. Build the feature in a fresh session in the same checkout: the spec is not committed yet, so a new worktree would not have it.
 
-The spec ends with a build order: small steps, each naming the acceptance criteria it delivers and the constraints and edge cases it handles, so those get tests along the way. Claude works the order out from the code the feature builds on and does not ask you about it. The copied `AGENTS.md` has Claude build one step at a time, with the tests first and a commit after each step. Less capable models need this most: without it they tend to build the whole feature at once, test at the end, and lose track on the way. The order is a guide: when the code shows a better one, Claude updates the spec in the same commit as the code that made the change necessary.
+The spec ends with a build order. Each step names the criteria it delivers, the constraints and edge cases it handles and the earlier steps it needs. Each gets tests first and a commit when its checks pass. The numbers give one valid order. For example, a viewer might have this plan.
+
+1. Verify the reader against a representative save and define the records the views share. Requires none.
+2. Build the player view. Requires 1. Delivers AC-1.
+3. Build the club view. Requires 1. Delivers AC-2.
+4. Link a player to their club. Requires 2, 3. Delivers AC-3.
+
+After step 1, either view can go first, or they can be built in parallel. Step 4 waits for both. When the code reveals a missing dependency, Claude updates the spec in the same commit as the code that showed it.
 
 The spec also plans what the feature needs in order to fit the architecture, as the first steps of the build order: refactors that bring drifted code back in line with `.wiki/ARCHITECTURE.md`, changes to a rule that no longer holds, and rules that are missing. In a new project, the first spec also plans the first architecture and the toolchain that enforces it. Claude decides these while it writes the spec, because it then has the whole feature in view and no code is written yet. That also lets you write specs with a stronger model and build with a cheaper one, which follows written steps well but is more often confidently wrong about whether a rule should change. Claude lists the planned architecture changes when it reports the spec, so you can object before the build.
 
@@ -218,42 +226,49 @@ For an external integration, the build order puts checks of uncertain assumption
 
 The copied `AGENTS.md` asks Claude to test behaviour at the lowest level that can show it. A single test can cover several criteria if it checks each outcome. Claude needs your approval to leave out or defer requested work or required verification. Until the agreed work and checks are complete, the step stays open and the PR waits.
 
-### Build with workers in Pi
+### Build a feature
 
-In Claude Code and Codex, one session builds the whole feature. In Pi, your session coordinates instead when the spec has three or more build steps. For each step, the `build-feature` skill does this:
+Ask Claude to implement a spec, or run `/miniclaude:build-feature` with its path. In all three tools the main session chooses how to build it. It can write the code itself, group related steps for one worker, or delegate independent work. Ask for a solo implementation to keep all coding in the main session.
 
-1. A worker, which is an agent of its own, builds the step with the tests first and commits it.
-2. A reviewer, another agent, checks the commits against that step of the spec, runs the tests, typecheck and linter, and looks for bugs. It does not see the worker's report.
-3. Findings go back to the same worker, and the same reviewer looks at the fixes. After two rounds, your session settles what is left.
+The main session keeps responsibility for architecture, uncertain decisions and integration. It can send a researcher to compare libraries or trace a failure while it works. Parallel writers get separate worktrees based on the feature's current commit. When setup, access or shared resources prevent safe parallel work, writers take turns. The main session brings their commits onto the feature branch and checks the combined result.
 
-Your session reads the spec and short reports, not the code, so it lasts for a long feature. After the last step it runs the [checks before the pull request](#review-before-a-pull-request) as usual, because the step reviews never see the branch as a whole.
+**Intermediate reviews are optional.** A reviewer can check a shared contract before several steps depend on it, or examine a group of changes together. Routine work can proceed after its tests and the main session's inspection. The [independent checks before a PR](#review-before-a-pull-request) still cover the whole branch.
 
-Workers run one at a time, in your checkout. Each agent reads the spec and the code again, and every step waits for its review, so a build can take longer and use more of your usage limit than a single session. For smaller features and all other work, your session writes the code itself. To have it do that for a larger feature too, say so.
+Delegation keeps lengthy investigations out of the main conversation. Each agent spends time and tokens reading the project, so small changes can be faster to build directly.
 
-Workers and reviewers use the model of your session. To give either of them another one, add it to `~/.pi/agent/settings.json`, or to `.pi/settings.json` for one project:
+#### Models
+
+The main session keeps the model you chose. Claude Code uses Haiku for research and bounded implementation and Sonnet for intermediate review. Codex requests GPT-6 Luna at high effort for research and bounded changes, and GPT-6.2 Sol at high effort for more demanding assignments and intermediate review. The main session can take over difficult work.
+
+Pi uses the session model by default. To choose models for individual roles, add the following to `~/.pi/agent/settings.json` or to `.pi/settings.json` for one project.
 
 ```json
 {
   "miniclaude": {
     "workerModel": "openai-codex/gpt-6-luna:high",
+    "researcherModel": "openai-codex/gpt-6-luna:high",
     "reviewerModel": "openai-codex/gpt-6-sol:high"
   }
 }
 ```
 
-You can set one and leave out the other. Each value is the provider and model as `pi --list-models` shows them, with an optional thinking level after the colon. Without a level, Pi uses its default one. A worker on a cheaper model needs a reviewer on a stronger one. The checks before the pull request always use your session's model. When Pi cannot use a model, the build stops and tells you, instead of picking another one.
-
-To turn this off, disable the `build-feature` skill with `pi config`.
+Set only the roles you want to change. Research uses the worker model unless you specify one for research. Each value is the provider and model as `pi --list-models` shows them, with an optional thinking level after the colon. The final Pi checkers keep the session model.
 
 #### See the agents in Paseo
 
-When Pi runs in [Paseo](https://paseo.sh), the workers, reviewers and checkers become subagents of your session. You can open one from the Subagents track to follow its whole conversation, write to it while it works, or stop it. When you write to a worker, it tells your session what you asked for in its report. This needs Paseo 0.22.4 or later, with the `paseo` command on the PATH of the agents it runs. miniclaude recognises Paseo by itself, so there is nothing to set up.
+When Pi runs in [Paseo](https://paseo.sh), the workers, researchers, reviewers and checkers become subagents of your session. You can open one from the Subagents track to follow its whole conversation, write to it while it works, or stop it. When you write to a worker, it tells your session what you asked for in its report. This needs Paseo 0.22.4 or later, with the `paseo` command on the PATH of the agents it runs. miniclaude recognises Paseo by itself, so there is nothing to set up.
 
 Stopping your session does not stop an agent that is already running in Paseo. Stop that one in Paseo too.
 
-Paseo cannot limit the tools of a Pi agent, so miniclaude's extension does that for the reviewers and checkers. It has to be installed, not only loaded with `pi -e`, because each agent loads it again.
+Paseo cannot limit the tools of a Pi agent, so miniclaude's extension does that for the researchers, reviewers and checkers. It has to be installed, not only loaded with `pi -e`, because each agent loads it again.
 
 Without Paseo, each agent is a `pi -p` process. Pi shows nothing from it until it is done, but saves its session, so you can open it afterwards with `/resume`.
+
+### Adopt dependency-aware builds in an existing project
+
+Update the plugin. Merge the workflow bullet beginning “When implementing a feature” from `template/AGENTS.md` into the project rules. Merge section 8, Validation and Changing the Build Order from `template/.wiki/features/README.md` into `.wiki/features/README.md`. Keep project-specific rules.
+
+Existing specs without complete `Requires` declarations still build in their written order. To allow independent steps to run concurrently in an unfinished spec, ask Claude to add the direct prerequisites to every step. Finished specs need no changes.
 
 ### Update testing and verification rules in an existing project
 
