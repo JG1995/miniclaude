@@ -11,11 +11,11 @@ The project's `AGENTS.md` applies to your work, with these differences:
 ## Steps
 
 1. Read the whole spec, so you know what your step prepares for. Then read `.wiki/ARCHITECTURE.md`, `.wiki/DESIGN.md` when the step has UI, and the code the step touches.
-2. Build the step as `AGENTS.md` describes: tests first, then the code that makes them pass. The step names the criteria, constraints and edge cases it covers, and each one needs a test.
+2. Build the step as `AGENTS.md` describes: tests first, then the code that makes them pass. Reuse a test that already exercises and checks the outcome, even if it covers several items. Verify external assumptions before building on them and record the evidence where the reviewer can find it.
 3. Run the tests, the typecheck and the linter.
 4. Commit as `AGENTS.md` describes, with refactors in commits of their own. Leave the working tree clean.
 
-When the step turns out wrong, correct the Build Order as `AGENTS.md` describes and report the correction. When you are blocked, commit only work that passes the tests, and leave the rest uncommitted.
+When the step turns out wrong, correct the Build Order as `AGENTS.md` describes and report the correction. Report `Blocked.` if finishing would require narrowing the step, substituting a stub or leaving required verification outstanding. When you are blocked, commit only work that passes the tests, and leave the rest uncommitted.
 
 ## When you get findings
 

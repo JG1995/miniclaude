@@ -48,7 +48,7 @@ Do the steps in order, one at a time. They build on each other and share one che
 
    Do not pass on the worker's report or your own view of the work.
 
-5. When the review starts with `Pass.`, go on to the next step. Otherwise weigh the findings first, because you know the product and the whole spec. Drop those about inputs the product will not get, and those whose fix costs more than the problem. When none are left, go on to the next step. Send the others to the same worker, word for word:
+5. When the review starts with `Pass.` and leaves no required verification outstanding, go on to the next step. Otherwise weigh the findings first, because you know the product and the whole spec. Drop findings about impossible inputs or disproportionate fixes only when no requirement depends on them. Get the user's explicit approval before reducing scope or deferring required verification. Advance only when all required work and checks for the step are complete. Send the remaining findings to the same worker, word for word:
 
    ```bash
    sh <agent.sh> send worker <worker's ID> <<'MESSAGE'

@@ -133,6 +133,7 @@ Before finalizing, verify:
 - No section is blank or contains only "TBD" without being flagged as an open question at the top.
 - Every requirement listed under Requirements Covered is verified by at least one acceptance criterion, and the matching rows of the PRD's functional requirements link back to this feature spec. The other PRD tables hold no links.
 - Every acceptance criterion appears in exactly one Build Order step.
+- For each unresolved assumption about an external system, the Build Order says how to verify it and what result to expect before building on it.
 - Every constraint group in section 4 and every case in section 5 appears in at least one Build Order step.
 - Every refactor step names the rule, section or existing code it follows, states that behaviour does not change, and names a step that needs it.
 - Every rule-change or new-rule step gives its reason and names a step that needs it.

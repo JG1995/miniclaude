@@ -15,6 +15,8 @@ This directory holds durable project knowledge. Keep one document as the owner o
 
 Ideas, planned work, and the backlog are git-ignored planning notes, so their links work only in the main checkout. Every other document is tracked in git.
 
+When several features rely on the same external system, you can give its contract a reference document here and link it in the map. For each fact, record the version and source, distinguishing what you observed in a running system, what you read in documentation or installed files, and what you inferred. Recheck affected facts when the version changes.
+
 ## Documentation lifecycle
 
 1. Explore unformed direction in `IDEAS.md`. Distill accepted product purpose and boundaries into `CONCEPT.md`; move only deferred or committed work to `BACKLOG.md` or `TODO.md`.
