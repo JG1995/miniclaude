@@ -20,10 +20,11 @@ use_role() {
   model=$session:high
   case "$1" in
     worker) tools= model=${MINICLAUDE_WORKER_MODEL:-$session:${PI_REASONING_LEVEL:-high}} ;;
+    researcher) model=${MINICLAUDE_RESEARCHER_MODEL:-${MINICLAUDE_WORKER_MODEL:-$model}} ;;
     reviewer) model=${MINICLAUDE_REVIEWER_MODEL:-$model} ;;
     checker) ;;
     read-only-checker) tools=read,grep,find,ls ;;
-    *) fail "Unknown role: $1. Use worker, reviewer, checker or read-only-checker." ;;
+    *) fail "Unknown role: $1. Use worker, researcher, reviewer, checker or read-only-checker." ;;
   esac
 }
 

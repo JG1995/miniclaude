@@ -1,6 +1,6 @@
 # Feature Specs
 
-> Authority: Feature specs own the detailed requirements of a single feature — its data, journeys, rules, edge cases, interface behavior, and acceptance criteria. They also suggest the order to build the feature's parts in. They do not own product-level requirements, the delivery schedule (when the feature is worked on and released), visual design tokens, or current architecture.
+> Authority: Feature specs own the detailed requirements of a single feature — its data, journeys, rules, edge cases, interface behavior, and acceptance criteria. They also record which parts depend on others and give one valid build order. They do not own product-level requirements, the delivery schedule (when the feature is worked on and released), visual design tokens, or current architecture.
 
 Feature specs live at `.wiki/features/<FEATURE-NAME>.md`.
 
@@ -102,16 +102,18 @@ N. **Success State:** [What does "done" look like?]
 
 ## 8. Build Order
 
-[As many or as few steps as the feature needs, in the order to build them. Each step is the smallest change that is worth a commit of its own and leaves the tests passing. Each step names the acceptance criteria it delivers by ID, and the constraint groups from section 4 and the cases from section 5 it handles by name, and never restates them. A step may deliver no criteria when it handles constraints or cases, or when other steps depend on it, such as a migration; it then names those steps. Give a reason only where the order is not the obvious one.
+[Number the steps in one valid order. Each is the smallest change worth a commit that leaves the tests passing. Write `Requires none.` or `Requires 1, 3.` with the numbers of the earlier steps whose results this step needs directly. Include prerequisites such as a verified external contract or a shared interface. Steps with the same prerequisites may be independent. Keep assignments and scheduling out of the spec.
+
+Name the acceptance criteria each step delivers by ID and the constraint groups from section 4 and cases from section 5 it handles by name. A step may deliver no criteria if it handles constraints or cases, or another step requires it. Give a reason only for a dependency that is hard to infer.
 
 Steps the feature needs in order to fit the architecture come first, and deliver no criteria. A refactor step names the rule or section of [ARCHITECTURE.md](../ARCHITECTURE.md) it brings the code back in line with, or the existing code it follows when the document has no rule for it, and states that behaviour does not change. A rule-change step gives the rule as it will read for the whole codebase, and says why its "Why it exists" no longer holds. A new-rule step gives the rule, how it is enforced, and what breaks without it. When `ARCHITECTURE.md` still holds only placeholders, the first step writes the first architecture: `First architecture: [system shape]`, with a nested bullet for each rule this feature needs and each decision behind it, so the build has nothing left to decide. The same step sets up whatever the project lacks of the typecheck, linter and test runner, so the rules are enforced from the start. CI goes in the first step that has tests. Leave these steps out when the feature already fits.]
 
-1. Refactor: [what moves or merges], in line with [rule or section]. Behaviour does not change. Needed by step 5.
-2. Rule change: [the rule as it will read], because [why the old reason no longer holds]. Needed by step 6.
-3. New rule: [the rule], enforced by [lint rule, test or convention], because [what breaks without it]. Needed by step 6.
-4. [What this step builds]. Needed by steps 5 and 6.
-5. [What this step builds]. Delivers AC-2. Handles [constraint group] and [case].
-6. [What this step builds]. Delivers AC-1 and AC-3. Handles [case]. [Why it comes here, if that is not obvious.]
+1. Refactor: [what moves or merges], in line with [rule or section]. Behaviour does not change. Requires none.
+2. Rule change: [the rule as it will read], because [why the old reason no longer holds]. Requires 1.
+3. New rule: [the rule], enforced by [lint rule, test or convention], because [what breaks without it]. Requires 1.
+4. [Shared interface]. Requires 2, 3.
+5. [What this step builds]. Requires 4. Delivers AC-2. Handles [constraint group] and [case].
+6. [What this step builds]. Requires 4. Delivers AC-1 and AC-3. Handles [case].
 ```
 
 ## When to write
@@ -132,12 +134,13 @@ Before finalizing, verify:
 - A section that does not apply says why instead of inventing feature behavior.
 - No section is blank or contains only "TBD" without being flagged as an open question at the top.
 - Every requirement listed under Requirements Covered is verified by at least one acceptance criterion, and the matching rows of the PRD's functional requirements link back to this feature spec. The other PRD tables hold no links.
+- Each step has a unique number and an explicit `Requires` clause. Every prerequisite exists and comes earlier. Include all real dependencies and leave unrelated steps independent.
 - Every acceptance criterion appears in exactly one Build Order step.
 - For each unresolved assumption about an external system, the Build Order says how to verify it and what result to expect before building on it.
 - Every constraint group in section 4 and every case in section 5 appears in at least one Build Order step.
-- Every refactor step names the rule, section or existing code it follows, states that behaviour does not change, and names a step that needs it.
-- Every rule-change or new-rule step gives its reason and names a step that needs it.
+- Every refactor step names the rule, section or existing code it follows, states that behaviour does not change, and is required by another step.
+- Every rule-change or new-rule step gives its reason and is required by another step.
 
 ## Changing the Build Order
 
-The Build Order guides the build; it does not bind it. The acceptance criteria say what must be true at the end, and the order is only the best known way to get there. When the code shows a better order, update the section, and commit the update together with the code that made it necessary, not in a commit of its own. Edit the steps in place instead of adding corrections or notes, so the section always shows one current order.
+The dependencies guide the build. Running ready steps in a different order or assigning several to one worker needs no edit. When a dependency changes, update the affected references and recheck coverage before continuing. The acceptance criteria say what must be true at the end, and the order is only the best known way to get there. When the code shows a better order, update the section, and commit the update together with the code that made it necessary, not in a commit of its own. Edit the steps in place instead of adding corrections or notes, so the section always shows one current order.
