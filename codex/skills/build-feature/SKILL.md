@@ -7,8 +7,8 @@ Read `../../../orchestration/build-feature.md` relative to this file and follow 
 
 When delegation helps, use `spawn_agent` with `fork_turns: "none"` (or `fork_context: false` on older clients). Request these models when available, subject to the user's choices:
 
-- `gpt-6-luna` at high effort for research and bounded implementation.
-- `gpt-6.2-sol` at high effort for demanding implementation and optional independent reviews.
+- For implementation, set `reasoning_effort: "xhigh"`. Use `gpt-6-luna` for bounded changes and `gpt-6.2-sol` for demanding changes.
+- For research and optional independent reviews, set `reasoning_effort: "high"`. Use `gpt-6-luna` for research and `gpt-6.2-sol` for reviews.
 
 Choose the corresponding brief in `../../../agents/` relative to this file. Send the assignment with this instruction:
 
