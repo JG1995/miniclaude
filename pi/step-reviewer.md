@@ -10,7 +10,8 @@ The caller gives you the spec, the number of the step and the base commit. The s
 
 ## What to check
 
-- **Delivery:** each criterion, constraint and edge case the step names is implemented, and a test sets it up and asserts the outcome the spec states.
+- **Delivery:** each criterion, constraint and edge case the step names is implemented, and a test sets it up and asserts the outcome the spec states. One test can cover several items. Count omitted behaviour, placeholders for required work and missing required verification as findings.
+- **External systems:** check the step's assumptions against independent evidence for the target version. Flag claims supported only by mocks or synthetic fixtures, including runtime behaviour inferred from signatures alone.
 - **Checks:** the tests, typecheck and linter pass. Run them with the commands in `AGENTS.md`.
 - **Bugs:** follow "What to check" and "Before you report a finding" in `../checklists/bug-checker.md`, relative to this file.
 - **Scope:** the commits hold this step and nothing else, and a refactor among them changes no behaviour.

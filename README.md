@@ -212,6 +212,12 @@ The spec ends with a build order: small steps, each naming the acceptance criter
 
 The spec also plans what the feature needs in order to fit the architecture, as the first steps of the build order: refactors that bring drifted code back in line with `.wiki/ARCHITECTURE.md`, changes to a rule that no longer holds, and rules that are missing. In a new project, the first spec also plans the first architecture and the toolchain that enforces it. Claude decides these while it writes the spec, because it then has the whole feature in view and no code is written yet. That also lets you write specs with a stronger model and build with a cheaper one, which follows written steps well but is more often confidently wrong about whether a rule should change. Claude lists the planned architecture changes when it reports the spec, so you can object before the build.
 
+Before planning custom code, Claude checks what the project already provides and searches for libraries and third-party tools that could fill the gap. For example, a tool that reads Football Manager saves should check whether `fm-save` supports the target game version and the records it needs. If it does and fits the project, Claude uses it and builds only the missing parts. The spec records the choice or why the alternatives fell short.
+
+For an external integration, the build order puts checks of uncertain assumptions before the code that relies on them. For example, an installed library can confirm that a method exists. To find out whether it returns a usable record before sign-in, Claude needs evidence such as a documented guarantee or a response from the running service. A mock that returns a record proves nothing about the service.
+
+The copied `AGENTS.md` asks Claude to test behaviour at the lowest level that can show it. A single test can cover several criteria if it checks each outcome. Claude needs your approval to leave out or defer requested work or required verification. Until the agreed work and checks are complete, the step stays open and the PR waits.
+
 ### Build with workers in Pi
 
 In Claude Code and Codex, one session builds the whole feature. In Pi, your session coordinates instead when the spec has three or more build steps. For each step, the `build-feature` skill does this:
@@ -248,6 +254,10 @@ Stopping your session does not stop an agent that is already running in Paseo. S
 Paseo cannot limit the tools of a Pi agent, so miniclaude's extension does that for the reviewers and checkers. It has to be installed, not only loaded with `pi -e`, because each agent loads it again.
 
 Without Paseo, each agent is a `pi -p` process. Pi shows nothing from it until it is done, but saves its session, so you can open it afterwards with `/resume`.
+
+### Update testing and verification rules in an existing project
+
+Updating the plugin leaves copied project files in place. Merge the changes on scope, reuse, verification and testing from Core Guidelines, Architecture, Workflow and Conventions in `template/AGENTS.md` into the corresponding sections of your project rules. Keep any project-specific rules. Copy the paragraph on external systems from `template/.wiki/INDEX.md` and the matching validation item from `template/.wiki/features/README.md` into the project's wiki.
 
 ### Add the build order to an older project
 
@@ -316,7 +326,7 @@ All three tools use the same architecture and spec checkers:
 - The architecture checker checks the branch against `.wiki/ARCHITECTURE.md`: where each responsibility went, the document's rules, whether the branch solves each problem the way the codebase already does, and whether it bolts a feature onto unrelated code. For each disagreement it says whether the code or the document should change. Claude weighs each finding, changes that side where the finding holds, and says in the pull request why where it does not.
 - The spec checker checks the branch against the spec it implements: each acceptance criterion, constraint, and listed edge case, and anything the spec rules out. A bug review cannot find a requirement that was never built, because missing code is not in the diff.
 
-Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code and Pi, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes the spec gaps that affect correctness and adds the tests the spec checker finds missing. Both run on the session's model at high effort. Claude then pushes the branch and opens the pull request without asking.
+Neither checker sees Claude's account of the work. Both report findings and change nothing. In Claude Code and Pi, the spec checker can only read files. The architecture checker also runs shell commands to read the git history, and its instructions limit it to read-only git commands. Claude fixes gaps that affect correctness, fills missing test coverage and resolves outstanding verification. The spec checker flags external contracts supported only by mocks or synthetic fixtures. Both run on the session's model at high effort. Claude then pushes the branch and opens the pull request without asking.
 
 In Claude Code, `/code-review` reuses the last effort level you typed when none is given, so typing `/code-review high` once sets the depth of later reviews.
 

@@ -18,9 +18,13 @@ The feature to specify is the one the user named when they started this skill.
    - If `.wiki/features/README.md` does not exist, stop and tell the user to run miniclaude's `init-project` skill first.
    - If the user named no feature, ask which one to specify.
 
-2. Gather what is already decided. If the project's `AGENTS.md` starts new branches from a pull request that waits for approval, and one is waiting, switch to the branch of the newest one first, because the feature will be built on its code. Read `.wiki/features/README.md`, `.wiki/CONCEPT.md`, `.wiki/PRD.md`, `.wiki/ARCHITECTURE.md`, any spec in `.wiki/features/` that this feature touches, the Proposed Architecture Changes in `.wiki/TODO.md`, and the code it will build on. Read `.wiki/DESIGN.md` when the feature has UI. Placeholder text left in a wiki template is not a decision. If a spec for this feature already exists, revise it instead of writing a second one.
+2. Gather what is already decided. If the project's `AGENTS.md` starts new branches from a pull request that waits for approval, and one is waiting, switch to the branch of the newest one first, because the feature will be built on its code. Read `.wiki/features/README.md`, `.wiki/CONCEPT.md`, `.wiki/PRD.md`, `.wiki/ARCHITECTURE.md`, any spec in `.wiki/features/` that this feature touches, the Proposed Architecture Changes in `.wiki/TODO.md`, and the code it will build on. Consult `.wiki/INDEX.md` for references on external systems the feature uses. Read `.wiki/DESIGN.md` when the feature has UI. Placeholder text left in a wiki template is not a decision. If a spec for this feature already exists, revise it instead of writing a second one.
+
+   Before planning custom code for a reusable capability, check existing dependencies and the standard library, then research libraries and third-party tools for any gap. Search relevant registries and upstream repositories. Check promising candidates against current documentation, examples or source for the required versions, behaviour and project constraints. Plan to use a suitable option. In the relevant Build Order step, name the choice and link the evidence, or briefly say what you checked and why custom work is needed. If you could not search, plan the research before the implementation.
 
 3. Draft the spec internally and settle every uncertainty you can without the user. See [Settle before asking](#settle-before-asking). Check how the feature fits the architecture. See [Check the fit](#check-the-fit). Write the Build Order as part of the draft, from that check and the dependencies you saw in the code in step 2. The order is your decision, so do not ask the user about it.
+
+   For each external contract the feature relies on, check what the evidence establishes for the target version. A default for product behaviour cannot settle how another system works. Where an assumption remains, put the check that will settle it in the Build Order before work that depends on it. Name the source or live check and the result that would confirm the assumption. Include any access needed in your report.
 
 4. Ask the user about what is left. See [Ask](#ask). Ask nothing when step 3 already gives a coherent spec.
 
@@ -85,4 +89,4 @@ Run the interview in rounds:
 - Work out what is still open after each round. Do not work through a prepared list.
 - When the user says to use the default, apply it to every equivalent choice.
 - When the user does not know, default a reversible choice and record a consequential one under Open Questions.
-- When many questions remain, propose a narrower feature instead of asking them all.
+- When many questions remain, propose a narrower feature instead of asking them all. Get explicit approval before narrowing or deferring any requested behaviour or verification.

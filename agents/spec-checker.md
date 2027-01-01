@@ -26,6 +26,10 @@ Check every item in these sections of the spec:
 - **Non-Goals:** the branch adds no behaviour the spec excludes.
 - **Interface & Interaction:** when the caller gives screenshot paths, read the images and compare them with the spec and `.wiki/DESIGN.md`. Report only where a screen contradicts either.
 
+One test can cover several items. Check that it exercises and asserts each outcome, including when the test predates the branch. A stub in place of required behaviour is a gap.
+
+For external integrations, trace the contract to independent evidence in the repository or supplied with the spec, such as installed definitions, a provider specification or observations from a live run. Check what that evidence actually establishes for the target version. A method signature alone cannot establish runtime behaviour. Report assumptions supported only by mocks or synthetic fixtures as gaps and name the check still needed. If evidence is cited but inaccessible, list what you could not check.
+
 Start from the changed files, and follow the code into unchanged files when the behaviour lives there. Do not run the tests or the code: judge tests by reading them. When you cannot tell whether an item is met, say so instead of guessing.
 
 If the spec's Open Questions section lists anything other than `None.`, report that the spec is provisional, then check the rest.
