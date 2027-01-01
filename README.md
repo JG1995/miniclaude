@@ -238,7 +238,7 @@ Delegation keeps lengthy investigations out of the main conversation. Each agent
 
 #### Models
 
-The main session keeps the model you chose. Claude Code uses Haiku for research and bounded implementation and Sonnet for intermediate review. Codex requests GPT-6 Luna at high effort for research and bounded changes, and GPT-6.2 Sol at high effort for more demanding assignments and intermediate review. The main session can take over difficult work.
+The main session keeps the model you chose and can take over difficult work. Claude Code and Codex both request `xhigh` effort for implementers. Claude Code uses Haiku for research and bounded implementation and Sonnet for intermediate review. Codex uses GPT-6 Luna for research and bounded changes and GPT-6.2 Sol for demanding changes and intermediate review. Codex keeps research and review at `high` effort.
 
 Pi uses the session model by default. To choose models for individual roles, add the following to `~/.pi/agent/settings.json` or to `.pi/settings.json` for one project.
 

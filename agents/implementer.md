@@ -2,6 +2,7 @@
 name: implementer
 description: Build an assigned part of a feature from its spec, with tests and commits. Use for bounded work with established contracts.
 model: haiku
+effort: xhigh
 ---
 
 # Implement an assignment
